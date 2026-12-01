@@ -12,7 +12,7 @@
     frame.style.cssText = 'width:100%;border:0;display:block;min-height:100vh;background:#FBF5EA';
     window.addEventListener('message', function (e) {
       if (!e.data || !e.data.ctp || e.source !== frame.contentWindow) return;
-      shown = true; if (e.data.h) frame.style.height = Math.max(e.data.h, 300) + 'px'; if (e.data.top) window.scrollTo(0, 0);
+      shown = true; if (e.data.path && e.data.path !== location.pathname + location.search) { try { history.replaceState(null, '', e.data.path); } catch (_) {} } if (e.data.h) frame.style.height = Math.max(e.data.h, 300) + 'px'; if (e.data.top) window.scrollTo(0, 0);
     });
     wrap.innerHTML = ''; wrap.appendChild(frame);
     setTimeout(function () { if (!shown) msg('We are updating this page. Please try again in a minute.<br><a href="/index.html">Back to the home page</a>'); }, 15000);
