@@ -52,3 +52,4 @@ footer a{color:#fff}footer strong{color:#fff;font-family:'Fraunces',serif;font-s
 @media (max-width:820px){.hero .wrap.hero-grid{grid-template-columns:1fr}.hero-art{order:-1}.hero-art svg{max-width:340px}}
 @media (max-width:520px){.hero{padding:26px 0}.cta-band{padding:26px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.definition{background:var(--card);border-left:4px solid var(--gold);padding:14px 18px;border-radius:8px;color:var(--mute);font-size:16px;max-width:820px}.hero .definition{margin-top:18px}ul{padding-left:22px}li{margin-bottom:6px}
