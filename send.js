@@ -167,7 +167,7 @@
   }
   function api(path, body) {
     return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 404 || r.status >= 502) throw new Error(CLOSED); if (!r.ok) { var e = new Error((j.errors && j.errors.join(' ')) || j.error || 'Something went wrong.'); throw e; } return j; }); }).catch(function (e) { throw (e instanceof TypeError ? new Error(CLOSED) : e); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 401 || r.status === 404 || r.status >= 502) throw new Error(CLOSED); if (!r.ok) { var e = new Error((j.errors && j.errors.join(' ')) || j.error || 'Something went wrong.'); throw e; } return j; }); }).catch(function (e) { throw (e instanceof TypeError ? new Error(CLOSED) : e); });
   }
   function bar(label, f) { $('prog').hidden = false; $('prog-label').textContent = label; $('prog-bar').style.width = Math.round(f * 100) + '%'; }
   function sendFile(kind, item) {

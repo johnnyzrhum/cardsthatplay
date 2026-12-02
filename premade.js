@@ -15,7 +15,7 @@
   function price(n) { return (1499 + (n - 3) * 399) / 100; }
   function api(path, body, method) {
     return fetch(API + path, { method: method || 'POST', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 404 || r.status >= 502) throw new Error(CLOSED); if (!r.ok) throw new Error((j.errors && j.errors.join(' ')) || j.error || 'Something went wrong.'); return j; }); }).catch(function (e) { throw (e instanceof TypeError ? new Error(CLOSED) : e); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 401 || r.status === 404 || r.status >= 502) throw new Error(CLOSED); if (!r.ok) throw new Error((j.errors && j.errors.join(' ')) || j.error || 'Something went wrong.'); return j; }); }).catch(function (e) { throw (e instanceof TypeError ? new Error(CLOSED) : e); });
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
