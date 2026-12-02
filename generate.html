@@ -30,7 +30,7 @@ img.pv{background:none}
 button.btn{border:0;cursor:pointer;font-family:inherit}button.btn:disabled{opacity:.5;cursor:not-allowed}
 .hp{position:absolute;left:-9999px;height:0;overflow:hidden}
 #progress{color:var(--mute);font-size:14px}
-</style><style>.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit;color:var(--ink)}.qtyrow{display:flex;align-items:center;gap:12px;margin:12px 0}.qtyrow .btn{padding:8px 16px}.ph{display:flex;align-items:center;gap:12px;margin-top:10px}</style></head><body>
+</style><style>.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit;color:var(--ink)}.qtyrow{display:flex;align-items:center;gap:12px;margin:12px 0}.qtyrow .btn{padding:8px 16px}.ph{display:flex;align-items:center;gap:12px;margin-top:10px}.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}.look{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:2px}.look.on{border-color:var(--red);background:var(--card)}</style></head><body>
 <div class="banner">Last day to order for Christmas delivery: <strong>Friday 11 December</strong>. Orders until Monday 14 December are best effort. After that: New Year cards.</div>
 <header class="site"><div class="wrap"><a class="logo" href="index.html">Cards That <span>Play</span></a>
 <nav><a href="index.html">Family cards</a><a href="business.html">For business</a><a href="how-it-works.html">How it works</a><a href="faq.html">FAQ</a></nav></div></header>
@@ -44,15 +44,19 @@ button.btn{border:0;cursor:pointer;font-family:inherit}button.btn:disabled{opaci
 <div class="pick"><label class="fileb">Take a selfie<input type="file" id="photo-cam" accept="image/*" capture="user"></label><label class="fileb alt">Choose photos<input type="file" id="photo-file" accept="image/*,.heic,.heif" multiple></label></div>
 <div id="photo-list"></div><div class="err" id="e-photos" hidden></div>
 <div class="nav"><button type="button" class="btn alt" id="photos-back">Back</button><button type="button" class="btn" id="photos-next" disabled>Next</button></div></section>
-<section class="step" id="s-message" hidden><h2>3. Message on the back</h2>
+<section class="step" id="s-look" hidden><h2>3. Pick a style and a look</h2><p class="small">The colours, title style, music and a short spoken greeting for your video. Not sure? Leave it on "Surprise me".</p>
+<p><strong>Style</strong></p><div class="chips" id="styles"><label class="chip"><input type="radio" name="style" value="cinematic" checked> Cinematic (photo-real)</label><label class="chip"><input type="radio" name="style" value="cartoon"> Cartoon (animated)</label></div>
+<div class="looks" id="looks"><p class="small">Loading looks...</p></div>
+<div class="nav"><button type="button" class="btn alt" id="look-back">Back</button><button type="button" class="btn" id="look-next">Next</button></div></section>
+<section class="step" id="s-message" hidden><h2>4. Message on the back</h2>
 <label for="message">Your message</label><textarea id="message" maxlength="400" placeholder="Merry Christmas! We miss you..."></textarea><div class="small" id="msg-count">0 / 400</div>
 <label for="signoff">Signed (optional)</label><input id="signoff" maxlength="100" placeholder="Love, the Rivera family"><div class="err" id="e-msg" hidden></div>
 <div class="nav"><button type="button" class="btn alt" id="msg-back">Back</button><button type="button" class="btn" id="msg-next">Next</button></div></section>
-<section class="step" id="s-address" hidden><h2>4. Who gets it</h2><p class="small">US addresses only. Your price includes 3 cards, then each extra card is $3.99 (up to 13).</p>
+<section class="step" id="s-address" hidden><h2>5. Who gets it</h2><p class="small">US addresses only. Your price includes 3 cards, then each extra card is $3.99 (up to 13).</p>
 <div class="qtyrow"><button type="button" class="btn alt" id="qty-minus">-</button><strong><span id="qty">3</span> cards</strong><button type="button" class="btn alt" id="qty-plus">+</button></div>
 <div id="addrs"></div><div class="err" id="e-addr" hidden></div>
 <div class="nav"><button type="button" class="btn alt" id="addr-back">Back</button><button type="button" class="btn" id="addr-next">Next</button></div></section>
-<section class="step" id="s-pay" hidden><h2>5. Pay and make it</h2><p>Total: <strong id="price-line"></strong>, paid securely with Stripe. We make your video after payment, check it, then print and mail your cards.</p>
+<section class="step" id="s-pay" hidden><h2>6. Pay and make it</h2><p>Total: <strong id="price-line"></strong>, paid securely with Stripe. We make your video after payment, check it, then print and mail your cards.</p>
 <label for="yourname">Your name</label><input id="yourname" autocomplete="name" maxlength="100">
 <label for="email">Your email (we send your order link here)</label><input type="email" id="email" autocomplete="email" maxlength="200">
 <div class="hp" aria-hidden="true"><label>Website<input id="website" tabindex="-1" autocomplete="off"></label></div>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client holiday cards | Cards That Play</title><meta name="robots" content="noindex"><meta name="description" content="Terms of service for Cards That Play.">
+
+<meta property="og:title" content="Terms | Cards That Play"><meta property="og:description" content="Terms of service for Cards That Play."><meta property="og:type" content="website"><meta property="og:url" content="https://cardsthatplay.com/terms.html"><meta property="og:site_name" content="Cards That Play"><meta property="og:image" content="https://cardsthatplay.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A printed Christmas card with a QR code next to a phone playing a video"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://cardsthatplay.com/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+<!-- TODO: paste Google tag (gtag) and Meta pixel here once the ad accounts exist -->
+<style>
+.wiz{max-width:720px;margin:0 auto;padding:30px 20px 60px}
+.wiz h1{font-size:clamp(28px,5vw,40px);margin:.2em 0}.wiz .sub{color:var(--mute)}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow);margin-top:18px}
+.step h2{margin:0 0 6px;font-size:26px}
+.step label{display:block;font-weight:700;font-size:15px;margin:12px 0 0}
+.step input[type=text],.step input[type=email],.step input:not([type]),.step textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink);margin-top:4px}
+.step textarea{min-height:120px}
+.row3{display:grid;grid-template-columns:2fr 1fr 1.2fr;gap:10px}
+.addr{border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:6px 14px 14px}.addr legend{font-weight:700;padding:0 6px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.pick label.fileb{display:inline-block;background:var(--red);color:#fff;border-radius:10px;padding:14px 22px;cursor:pointer;margin:0}
+.pick label.fileb.alt{background:transparent;color:var(--green);border:2px solid var(--green)}
+.pick input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.pick button{margin:0}
+video,img.pv{max-width:100%;border-radius:12px;margin-top:10px;background:#000}
+img.pv{background:none}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+.err{background:#fdecea;color:#8E2420;border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px}
+.small{font-size:14px;color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400!important;margin-top:12px!important}.chk input{margin-top:5px}
+.progw{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:6px}#prog-bar{height:100%;width:0;background:var(--green);transition:width .2s}
+button.btn{border:0;cursor:pointer;font-family:inherit}button.btn:disabled{opacity:.5;cursor:not-allowed}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+#progress{color:var(--mute);font-size:14px}
+</style></head><body>
+<div class="banner">Last day to order for Christmas delivery: <strong>Friday 11 December</strong>. Orders until Monday 14 December are best effort. After that: New Year cards.</div>
+<header class="site"><div class="wrap"><a class="logo" href="index.html">Cards That <span>Play</span></a>
+<nav><a href="index.html">Family cards</a><a href="business.html">For business</a><a href="how-it-works.html">How it works</a><a href="faq.html">FAQ</a></nav></div></header>
+<main><div class="wrap wiz"><h1>Client holiday cards</h1><p class="sub">Send a personal video card to every client. Each video says and shows the client's first name, and the card is mailed to their address. $149 setup plus $5.99 a card, from 25 cards.</p>
+<noscript><p class="err">This page needs JavaScript.</p></noscript>
+<div class="step"><h2>Your details</h2>
+<label for="company">Your company</label><input id="company" maxlength="100" autocomplete="organization">
+<label for="yourname">Your name</label><input id="yourname" maxlength="100" autocomplete="name">
+<label for="email">Your email (we send your order link here)</label><input type="email" id="email" maxlength="200" autocomplete="email">
+<div class="hp" aria-hidden="true"><label>Website<input id="website" tabindex="-1" autocomplete="off"></label></div>
+<label for="message">Message on the back of every card</label><textarea id="message" maxlength="400" placeholder="Thank you for your business this year..."></textarea><div class="small" id="msg-count">0 / 400</div>
+<label for="signoff">Signed (optional)</label><input id="signoff" maxlength="100" placeholder="With thanks, the team at Harbor Realty">
+<div class="err" id="e-form" hidden></div></div>
+<div class="step"><h2>Your client list</h2>
+<p class="small">A .csv or .xlsx with columns: First Name, Company, Street, Apt (optional), City, State, ZIP (Last Name optional). At least 25 clients. <a href="client-list-sample.csv" download>Download a sample</a>.</p>
+<div class="pick"><label class="fileb">Choose my list<input type="file" id="sheet" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label></div>
+<p class="small" id="sheet-name"></p>
+<div id="prog" hidden><div class="progw"><div id="prog-bar"></div></div></div>
+<div class="err" id="e-sheet" hidden></div><p id="list-ok" hidden style="font-weight:700"></p>
+<label class="chk"><input type="checkbox" id="c-rights"> I have permission to send cards to the people on this list.</label>
+<label class="chk"><input type="checkbox" id="c-terms"> I agree to the <a href="terms.html" target="_blank">Terms</a> and <a href="privacy.html" target="_blank">Privacy policy</a>.</label>
+<div class="nav"><button type="button" class="btn alt" id="check">Check my list</button><button type="button" class="btn" id="pay" hidden>Pay and make my cards</button></div>
+<p class="small">We make every client's video after you pay, then print and mail the cards. Order by Friday 11 December for Christmas delivery.</p></div>
+</div></main><script src="client.js"></script>
+<footer><div class="wrap"><strong>Cards That Play</strong> &mdash; a real card that plays a video. A service of JDZ Solutions.<br>
+US addresses only. <a href="terms.html">Terms</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="faq.html">Delivery</a><br>
+Questions? <a href="mailto:hello@cardsthatplay.com">hello@cardsthatplay.com</a></div></footer>
+</body></html>

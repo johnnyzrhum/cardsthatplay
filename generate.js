@@ -5,8 +5,10 @@
   var PRICE0 = window.CTP_GENERATE_PRICE_CENTS || 0; // shown price for 3 cards, set by the page when the price is final
   var CLOSED = 'Ordering is not open just yet. Please try again soon, or write to hello@cardsthatplay.com.';
   var $ = function (id) { return document.getElementById(id); };
-  var state = { qty: 3, token: null, photos: [], uploaded: {} };
-  var steps = ['s-theme', 's-photos', 's-message', 's-address', 's-pay'];
+  var QS = new URLSearchParams(location.search), TRIAL = QS.get('trial'), TRIAL_EMAIL = QS.get('e') || '';
+  var state = { look: '', qty: 3, token: null, photos: [], uploaded: {} };
+  var steps = ['s-theme', 's-photos', 's-look', 's-message', 's-address', 's-pay'];
+  function go(id) { show(steps.indexOf(id)); }
   var TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif' };
 
   function show(i) { steps.forEach(function (s, k) { $(s).hidden = k !== i; }); $('progress').textContent = 'Step ' + (i + 1) + ' of ' + steps.length; window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -22,7 +24,7 @@
   var theme = $('theme');
   theme.addEventListener('input', function () { $('theme-count').textContent = theme.value.length + ' / 500'; });
   Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) { c.addEventListener('click', function () { theme.value = c.dataset.text; theme.dispatchEvent(new Event('input')); }); });
-  $('theme-next').addEventListener('click', function () { if (theme.value.trim().length < 10) return err('e-theme', 'Describe the card you want in a sentence or two.'); err('e-theme'); show(1); });
+  $('theme-next').addEventListener('click', function () { if (theme.value.trim().length < 10) return err('e-theme', 'Describe the card you want in a sentence or two.'); err('e-theme'); go('s-photos'); });
 
   // 2: photos (1 to 3)
   function drawPhotos() {
@@ -49,14 +51,30 @@
   }
   $('photo-cam').addEventListener('change', function (e) { addPhotos(e.target.files); e.target.value = ''; });
   $('photo-file').addEventListener('change', function (e) { addPhotos(e.target.files); e.target.value = ''; });
-  $('photos-back').addEventListener('click', function () { show(0); });
-  $('photos-next').addEventListener('click', function () { show(2); });
+  $('photos-back').addEventListener('click', function () { go('s-theme'); });
+  $('photos-next').addEventListener('click', function () { go('s-look'); });
+
+  // 3: look (grade, title style, music and spoken greeting)
+  api('/looks', null, 'GET').then(function (list) {
+    var box = $('looks'); box.innerHTML = '';
+    var mk = function (key, title, lines) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'look'; b.dataset.key = key;
+      var h = document.createElement('strong'); h.textContent = title; b.appendChild(h);
+      lines.forEach(function (t) { var sp = document.createElement('span'); sp.className = 'small'; sp.textContent = t; b.appendChild(sp); });
+      b.addEventListener('click', function () { state.look = key; Array.prototype.forEach.call(box.children, function (c) { c.classList.toggle('on', c === b); }); });
+      box.appendChild(b); return b;
+    };
+    mk('', 'Surprise me', ['The AI chooses its own style and music.']).classList.add('on');
+    list.forEach(function (l) { mk(l.key, l.title, [l.style, 'Music: ' + l.music, 'Voice: ' + l.voice]); });
+  }).catch(function () { $('looks').textContent = 'The looks could not be loaded. You can continue without choosing one.'; });
+  $('look-back').addEventListener('click', function () { go('s-photos'); });
+  $('look-next').addEventListener('click', function () { go('s-message'); });
 
   // 3: message
   var msg = $('message');
   msg.addEventListener('input', function () { $('msg-count').textContent = msg.value.length + ' / 400'; });
-  $('msg-back').addEventListener('click', function () { show(1); });
-  $('msg-next').addEventListener('click', function () { if (!msg.value.trim()) return err('e-msg', 'Write the message for the back of the card.'); err('e-msg'); show(3); });
+  $('msg-back').addEventListener('click', function () { if (TRIAL) location.href = 'trial.html?t=' + encodeURIComponent(TRIAL); else go('s-look'); });
+  $('msg-next').addEventListener('click', function () { if (!msg.value.trim()) return err('e-msg', 'Write the message for the back of the card.'); err('e-msg'); go('s-address'); });
 
   // 4: addresses (3 to 13)
   function block(i) {
@@ -73,15 +91,15 @@
   $('qty-minus').addEventListener('click', function () { if (state.qty > 3) { state.qty--; render(); } });
   $('qty-plus').addEventListener('click', function () { if (state.qty < 13) { state.qty++; render(); } });
   render();
-  $('addr-back').addEventListener('click', function () { show(2); });
+  $('addr-back').addEventListener('click', function () { go('s-message'); });
   $('addr-next').addEventListener('click', function () {
     var bad = readAddrs().some(function (a) { return !a.name || !a.street || !a.city || !/^[A-Za-z]{2}$/.test(a.state) || !/^\d{5}(-\d{4})?$/.test(a.zip); });
     if (bad) return err('e-addr', 'Please complete every address: name, street, city, 2-letter state and a 5-digit ZIP.');
-    err('e-addr'); show(4);
+    err('e-addr'); go('s-pay');
   });
 
   // 5: pay, then upload photos, then Stripe
-  $('pay-back').addEventListener('click', function () { show(3); });
+  $('pay-back').addEventListener('click', function () { go('s-address'); });
   function put(url, file, type, cb) {
     return new Promise(function (res, rej) {
       var x = new XMLHttpRequest(); x.open('PUT', url); x.setRequestHeader('Content-Type', type);
@@ -101,16 +119,23 @@
     var email = $('email').value.trim(), name = $('yourname').value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return err('e-pay', 'Enter a valid email address.');
     if (!name) return err('e-pay', 'Enter your name.');
-    if (!$('c-rights').checked || !$('c-likeness').checked || !$('c-terms').checked) return err('e-pay', 'Please tick all three boxes to continue.');
+    if (!$('c-rights').checked || (!TRIAL && !$('c-likeness').checked) || !$('c-terms').checked) return err('e-pay', 'Please tick all three boxes to continue.');
     var btn = $('pay'); btn.disabled = true; btn.textContent = 'Working...';
     var make = state.token ? Promise.resolve() : api('/orders', {
       product: 'generate', qty: state.qty, email: email, name: name, message: msg.value.trim(), sign_off: $('signoff').value.trim(),
       recipients: readAddrs(), consent: { rights: true, likeness: true, terms: true }, website: $('website').value, source: 'generate-wizard',
-      options: { theme: theme.value.trim() },
+      options: TRIAL ? { trial: TRIAL } : { theme: theme.value.trim(), style: (document.querySelector('input[name=style]:checked') || {}).value || 'cinematic', look: state.look || undefined },
     }).then(function (o) { state.token = o.token; });
     var chain = make; state.photos.forEach(function (_, i) { chain = chain.then(function () { return sendPhoto(i); }); });
     chain.then(function () { return api('/orders/' + state.token + '/checkout'); }).then(function (c) { window.location.href = c.url; })
       .catch(function (e) { btn.disabled = false; btn.textContent = 'Try again'; err('e-pay', e.message === 'network' ? 'The connection dropped. Press Try again; your photos are kept.' : e.message); });
   });
-  show(0);
+  if (TRIAL) {
+    $('c-likeness').parentNode.hidden = true;
+    $('email').value = TRIAL_EMAIL; $('email').readOnly = !!TRIAL_EMAIL;
+    document.querySelector('#s-message h2').textContent = '1. Message on the back';
+    document.querySelector('.sub').textContent = 'Your free video is already made. Add the message for the back, the addresses, and pay for the printed cards.';
+    $('progress').textContent = '';
+    go('s-message');
+  } else go('s-theme');
 })();
