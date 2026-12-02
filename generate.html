@@ -47,6 +47,7 @@ button.btn{border:0;cursor:pointer;font-family:inherit}button.btn:disabled{opaci
 <section class="step" id="s-look" hidden><h2>3. Pick a style and a look</h2><p class="small">The colours, title style, music and a short spoken greeting for your video. Not sure? Leave it on "Surprise me".</p>
 <p><strong>Style</strong></p><div class="tiles" id="styles"><label class="tile"><input type="radio" name="style" value="cinematic" checked><img src="assets/style-cinematic.jpg" alt=""><span>Cinematic</span><small>Photo-real</small></label><label class="tile"><input type="radio" name="style" value="cartoon"><img src="assets/style-cartoon.jpg" alt=""><span>Cartoon</span><small>Animated</small></label></div>
 <div class="tiles looktiles" id="looks"><p class="small">Loading looks...</p></div>
+<div id="voicewrap" hidden><p><strong>Voice</strong></p><p class="small">Who speaks in your video. Looks with no voice stay music only.</p><div class="tiles" id="voices"></div></div>
 <div class="nav"><button type="button" class="btn alt" id="look-back">Back</button><button type="button" class="btn" id="look-next">Next</button></div></section>
 <section class="step" id="s-message" hidden><h2>4. Message on the back</h2>
 <label for="message">Your message</label><textarea id="message" maxlength="400" placeholder="Merry Christmas! We miss you..."></textarea><div class="small" id="msg-count">0 / 400</div>

@@ -43,3 +43,21 @@
     var p = document.createElement('p'); p.appendChild(a); return p;
   };
 })();
+// Narrator voice tiles. The section stays hidden until the server offers voices; ctpVoice is the pick ('' = the look's own voice).
+(function () {
+  'use strict';
+  window.ctpVoice = '';
+  var wrap = document.getElementById('voicewrap'), box = document.getElementById('voices');
+  if (!wrap || !box) return;
+  var API = (window.CTP_API || 'https://cinematic-1.onrender.com/api/v1/public/cards');
+  fetch(API + '/voices').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+    if (!Array.isArray(list) || !list.length) return;
+    [{ key: '', title: 'Surprise me' }].concat(list).forEach(function (v) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tile' + (v.key ? '' : ' on'); b.setAttribute('aria-pressed', String(!v.key));
+      var s = document.createElement('span'); s.textContent = v.title; b.appendChild(s);
+      b.addEventListener('click', function () { window.ctpVoice = v.key; Array.prototype.forEach.call(box.children, function (c) { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', String(c === b)); }); });
+      box.appendChild(b);
+    });
+    wrap.hidden = false;
+  }).catch(function () {});
+})();

@@ -86,7 +86,7 @@
     if (!$('terms').checked) return err('Please agree to the Terms and Privacy policy.');
     var btn = $('go'); btn.disabled = true; btn.textContent = 'Working...';
     var t;
-    api('/trials', { email: email, theme: theme, consent: { terms: true }, marketing: $('marketing').checked, style: (document.querySelector('input[name=style]:checked') || {}).value || 'cinematic', look: look || undefined, website: $('website').value })
+    api('/trials', { email: email, theme: theme, consent: { terms: true }, marketing: $('marketing').checked, style: (document.querySelector('input[name=style]:checked') || {}).value || 'cinematic', look: look || undefined, voice: window.ctpVoice || undefined, website: $('website').value })
       .then(function (r) { t = r.token; var chain = Promise.resolve();
         photos.forEach(function (p) { chain = chain.then(function () { return api('/trials/' + t + '/upload-url', { content_type: p.type, size: p.file.size })
           .then(function (u) { return put(u.upload_url, p.file, p.type).then(function () { return api('/trials/' + t + '/uploaded', { path: u.path }); }); }); }); });

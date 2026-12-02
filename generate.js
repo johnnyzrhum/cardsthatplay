@@ -134,7 +134,7 @@
     var make = state.token ? Promise.resolve() : api('/orders', {
       product: 'generate', qty: state.qty, email: email, name: name, message: msg.value.trim(), sign_off: $('signoff').value.trim(),
       recipients: readAddrs(), consent: { rights: true, likeness: true, terms: true }, website: $('website').value, source: 'generate-wizard',
-      options: TRIAL ? { trial: TRIAL } : { theme: window.ctpWithPets(theme.value, $('pets').value), style: (document.querySelector('input[name=style]:checked') || {}).value || 'cinematic', look: state.look || undefined },
+      options: TRIAL ? { trial: TRIAL } : { theme: window.ctpWithPets(theme.value, $('pets').value), style: (document.querySelector('input[name=style]:checked') || {}).value || 'cinematic', look: state.look || undefined, voice: window.ctpVoice || undefined },
     }).then(function (o) { state.token = o.token; });
     var chain = make; state.photos.forEach(function (_, i) { chain = chain.then(function () { return sendPhoto(i); }); });
     chain.then(function () { return api('/orders/' + state.token + '/checkout'); }).then(function (c) { window.location.href = c.url; })
