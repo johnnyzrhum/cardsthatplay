@@ -51,7 +51,7 @@
     b.addEventListener('click', pick); $('looks').appendChild(b); return pick;
   }
   lookTile('', 'Surprise me', ['The AI chooses.'])();
-  api('/looks', null, 'GET').then(function (list) { list.forEach(function (l) { lookTile(l.key, l.title, ['Music: ' + l.music, 'Voice: ' + l.voice]); }); }).catch(function () {});
+  api('/looks', null, 'GET').then(function (list) { list.filter(function (l) { return !/^toon-/.test(l.key); }).forEach(function (l) { lookTile(l.key, l.title, ['Music: ' + l.music, 'Voice: ' + l.voice]); }); }).catch(function () {});
   $('cam').addEventListener('change', function (e) { add(e.target.files); e.target.value = ''; });
   $('pick').addEventListener('change', function (e) { add(e.target.files); e.target.value = ''; });
   window.ctpThemes($('theme')); window.ctpCamera($('cam'), add);
