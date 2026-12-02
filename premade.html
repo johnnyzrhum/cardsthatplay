@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choose a holiday scene | Cards That Play</title><meta name="robots" content="noindex"><meta name="description" content="Terms of service for Cards That Play.">
+
+<meta property="og:title" content="Terms | Cards That Play"><meta property="og:description" content="Terms of service for Cards That Play."><meta property="og:type" content="website"><meta property="og:url" content="https://cardsthatplay.com/terms.html"><meta property="og:site_name" content="Cards That Play"><meta property="og:image" content="https://cardsthatplay.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A printed Christmas card with a QR code next to a phone playing a video"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://cardsthatplay.com/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+<!-- TODO: paste Google tag (gtag) and Meta pixel here once the ad accounts exist -->
+<style>
+.wiz{max-width:720px;margin:0 auto;padding:30px 20px 60px}
+.wiz h1{font-size:clamp(28px,5vw,40px);margin:.2em 0}.wiz .sub{color:var(--mute)}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow);margin-top:18px}
+.step h2{margin:0 0 6px;font-size:26px}
+.step label{display:block;font-weight:700;font-size:15px;margin:12px 0 0}
+.step input[type=text],.step input[type=email],.step input:not([type]),.step textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink);margin-top:4px}
+.step textarea{min-height:120px}
+.row3{display:grid;grid-template-columns:2fr 1fr 1.2fr;gap:10px}
+.addr{border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:6px 14px 14px}.addr legend{font-weight:700;padding:0 6px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.pick label.fileb{display:inline-block;background:var(--red);color:#fff;border-radius:10px;padding:14px 22px;cursor:pointer;margin:0}
+.pick label.fileb.alt{background:transparent;color:var(--green);border:2px solid var(--green)}
+.pick input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.pick button{margin:0}
+video,img.pv{max-width:100%;border-radius:12px;margin-top:10px;background:#000}
+img.pv{background:none}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+.err{background:#fdecea;color:#8E2420;border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px}
+.small{font-size:14px;color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400!important;margin-top:12px!important}.chk input{margin-top:5px}
+.progw{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:6px}#prog-bar{height:100%;width:0;background:var(--green);transition:width .2s}
+button.btn{border:0;cursor:pointer;font-family:inherit}button.btn:disabled{opacity:.5;cursor:not-allowed}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+#progress{color:var(--mute);font-size:14px}
+</style><style>.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:14px}.scene{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}.scene:hover{border-color:var(--gold)}.scene img{width:100%;border-radius:10px;display:block;margin-bottom:8px}.scene strong{display:block}.qtyrow{display:flex;align-items:center;gap:12px;margin:12px 0}.qtyrow .btn{padding:8px 16px}</style></head><body>
+<div class="banner">Last day for safe Christmas delivery: <strong>Wednesday 9 December</strong>. Orders until 14 December are best effort. After that: New Year cards.</div>
+<header class="site"><div class="wrap"><a class="logo" href="index.html">Cards That <span>Play</span></a>
+<nav><a href="index.html">Family cards</a><a href="business.html">For business</a><a href="how-it-works.html">How it works</a><a href="faq.html">FAQ</a></nav></div></header>
+<main><div class="wiz"><h1>Choose a holiday scene</h1><p class="sub">Pick a scene, add a few words, write a message, add the addresses. We print it with a QR code and mail it. <span id="progress"></span></p>
+<noscript><p class="err">This page needs JavaScript.</p></noscript>
+<section class="step" id="s-scene"><h2>1. Pick your scene</h2><div class="scenes" id="scenes"><p class="small">Loading scenes...</p></div></section>
+<section class="step" id="s-words" hidden><h2>2. Add your words to <span id="scene-title"></span></h2><p class="small">These appear in the video.</p><div id="fields"></div><div class="err" id="e-words" hidden></div>
+<div class="nav"><button type="button" class="btn alt" id="words-back">Back</button><button type="button" class="btn" id="words-next">Next</button></div></section>
+<section class="step" id="s-message" hidden><h2>3. Message on the back</h2>
+<label for="message">Your message</label><textarea id="message" maxlength="400" placeholder="Merry Christmas! We miss you..."></textarea><div class="small" id="msg-count">0 / 400</div>
+<label for="signoff">Signed (optional)</label><input id="signoff" maxlength="100" placeholder="Love, the Rivera family"><div class="err" id="e-msg" hidden></div>
+<div class="nav"><button type="button" class="btn alt" id="msg-back">Back</button><button type="button" class="btn" id="msg-next">Next</button></div></section>
+<section class="step" id="s-address" hidden><h2>4. Who gets it</h2><p class="small">US addresses only. $14.99 includes 3 cards, then $3.99 for each extra card (up to 13).</p>
+<div class="qtyrow"><button type="button" class="btn alt" id="qty-minus">-</button><strong><span id="qty">3</span> cards</strong><button type="button" class="btn alt" id="qty-plus">+</button><span id="qty-price"></span></div>
+<div id="addrs"></div><div class="err" id="e-addr" hidden></div>
+<div class="nav"><button type="button" class="btn alt" id="addr-back">Back</button><button type="button" class="btn" id="addr-next">Next</button></div></section>
+<section class="step" id="s-pay" hidden><h2>5. Pay and send</h2><p>Total: <strong id="price-line">$14.99</strong>, paid securely with Stripe.</p>
+<label for="yourname">Your name</label><input id="yourname" autocomplete="name" maxlength="100">
+<label for="email">Your email (we send your order link here)</label><input type="email" id="email" autocomplete="email" maxlength="200">
+<div class="hp" aria-hidden="true"><label>Website<input id="website" tabindex="-1" autocomplete="off"></label></div>
+<label class="chk"><input type="checkbox" id="c-rights"> I have permission to send cards to these people.</label>
+<label class="chk"><input type="checkbox" id="c-terms"> I agree to the <a href="terms.html" target="_blank">Terms</a> and <a href="privacy.html" target="_blank">Privacy policy</a>.</label>
+<div class="err" id="e-pay" hidden></div>
+<div class="nav"><button type="button" class="btn alt" id="pay-back">Back</button><button type="button" class="btn" id="pay">Pay and send</button></div>
+<p class="small">Order by Wednesday 9 December for safe Christmas delivery.</p></section>
+</div></main><script src="premade.js"></script>
+<footer><div class="wrap"><strong>Cards That Play</strong> &mdash; a real card that plays a video. A service of JDZ Solutions.<br>
+US addresses only. <a href="terms.html">Terms</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="faq.html">Delivery</a><br>
+Questions? <a href="mailto:hello@cardsthatplay.com">hello@cardsthatplay.com</a></div></footer>
+</body></html>
