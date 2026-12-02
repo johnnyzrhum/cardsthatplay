@@ -32,6 +32,7 @@
     if (pv.can_redo) h += '<p class="small">Not right? You can ask for one change, free.</p><textarea id="note" maxlength="300" placeholder="What should change?" style="width:100%;min-height:70px"></textarea><p><button class="btn alt" id="redo" type="button">Make a change</button></p>';
     h += '<div class="err" id="rv-err" hidden></div>';
     box.insertAdjacentHTML('beforeend', h);
+    var vid = box.querySelector('video'); if (vid && pv.download_url) vid.insertAdjacentElement('afterend', window.ctpDownload(pv.download_url));
     var fail = function (e) { var x = document.getElementById('rv-err'); x.textContent = e.message; x.hidden = false; };
     document.getElementById('approve').onclick = function () { this.disabled = true; post('/approve').then(function () { location.reload(); }).catch(fail); };
     var r = document.getElementById('redo');
