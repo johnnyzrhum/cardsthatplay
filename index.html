@@ -14,6 +14,7 @@
 .playbtn .disc svg{width:44px;height:44px;fill:#fff}
 .playbtn .lbl{text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .playbtn[hidden]{display:none}
+#demo:fullscreen{object-fit:contain;border-radius:0;background:#000;width:100%;height:100%;max-width:none;max-height:none}
 .grand .hero-art .screen.playable .playbtn{inset:6px;border-radius:15px}
 .grand .hero-art .screen.playable .disc{width:54px;height:54px}.grand .hero-art .screen.playable .disc svg{width:32px;height:32px}
 @media(max-width:760px){.grand .hero-art .screen.playable .playbtn{gap:5px;padding:0 0 20%;font-size:12px}.grand .hero-art .screen.playable .disc{width:40px;height:40px}.grand .hero-art .screen.playable .disc svg{width:24px;height:24px}}
@@ -53,9 +54,16 @@ Questions? <a href="mailto:hello@cardsthatplay.com">hello@cardsthatplay.com</a>
 <script>(function(){var v=document.getElementById('demo'),b=document.getElementById('demobtn'),l=b&&b.querySelector('.lbl');if(!v||!b)return;
 var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(calm){v.removeAttribute('autoplay');v.pause();}
+var phone=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
+function isFull(){return document.fullscreenElement===v||document.webkitFullscreenElement===v||v.webkitDisplayingFullscreen;}
+function goFull(){try{if(v.requestFullscreen){var r=v.requestFullscreen();if(r&&r.catch)r.catch(function(){});}else if(v.webkitEnterFullscreen){if(v.readyState)v.webkitEnterFullscreen();else v.addEventListener('loadedmetadata',function(){v.webkitEnterFullscreen();},{once:true});}}catch(e){}}
+function leaveFull(){try{if(document.fullscreenElement===v)document.exitFullscreen();else if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen();}catch(e){}}
+function closed(){v.pause();v.currentTime=0;idle();}
+v.addEventListener('webkitendfullscreen',closed);
+document.addEventListener('fullscreenchange',function(){if(phone&&!isFull()&&b.hidden)closed();});
 function idle(){v.controls=false;v.muted=true;v.loop=true;b.hidden=false;if(!calm)v.play().catch(function(){});}
-b.addEventListener('click',function(){v.loop=false;v.currentTime=0;v.muted=false;v.controls=true;b.hidden=true;v.play().catch(idle);});
-v.addEventListener('ended',function(){l.textContent='Watch again';idle();});})();</script><script>(function(){var v=document.getElementById('demo'),l=document.querySelector('#demobtn .lbl'),b=document.getElementById('demobtn'),bs=document.querySelectorAll('.pick button');
+b.addEventListener('click',function(){v.loop=false;v.currentTime=0;v.muted=false;v.controls=true;b.hidden=true;v.play().catch(idle);if(phone)goFull();});
+v.addEventListener('ended',function(){l.textContent='Watch again';idle();if(phone)leaveFull();});})();</script><script>(function(){var v=document.getElementById('demo'),l=document.querySelector('#demobtn .lbl'),b=document.getElementById('demobtn'),bs=document.querySelectorAll('.pick button');
 var clips={fire:['assets/play.mp4?v=2','assets/play.jpg?v=2','Sample card video: three dogs and a cat sing a Christmas carol by the fire'],trop:['assets/ham.mp4?v=9','assets/ham.jpg?v=5','Sample card video: three dogs and a cat sing Jingle Bells on a Hawaiian beach while a man in a hammock plays the ukulele']};
 var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 bs.forEach(function(x){x.addEventListener('click',function(){var c=clips[x.dataset.clip];bs.forEach(function(y){y.setAttribute('aria-pressed',String(y===x))});
