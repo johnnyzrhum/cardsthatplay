@@ -56,7 +56,7 @@ if(calm){v.removeAttribute('autoplay');v.pause();}
 function idle(){v.controls=false;v.muted=true;v.loop=true;b.hidden=false;if(!calm)v.play().catch(function(){});}
 b.addEventListener('click',function(){v.loop=false;v.currentTime=0;v.muted=false;v.controls=true;b.hidden=true;v.play().catch(idle);});
 v.addEventListener('ended',function(){l.textContent='Watch again';idle();});})();</script><script>(function(){var v=document.getElementById('demo'),l=document.querySelector('#demobtn .lbl'),b=document.getElementById('demobtn'),bs=document.querySelectorAll('.pick button');
-var clips={fire:['assets/play.mp4?v=2','assets/play.jpg?v=2','Sample card video: three dogs and a cat sing a Christmas carol by the fire'],trop:['assets/ham.mp4?v=5','assets/ham.jpg?v=5','Sample card video: three dogs and a cat sing Jingle Bells on a Hawaiian beach while a man in a hammock plays the ukulele']};
+var clips={fire:['assets/play.mp4?v=2','assets/play.jpg?v=2','Sample card video: three dogs and a cat sing a Christmas carol by the fire'],trop:['assets/ham.mp4?v=9','assets/ham.jpg?v=5','Sample card video: three dogs and a cat sing Jingle Bells on a Hawaiian beach while a man in a hammock plays the ukulele']};
 var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 bs.forEach(function(x){x.addEventListener('click',function(){var c=clips[x.dataset.clip];bs.forEach(function(y){y.setAttribute('aria-pressed',String(y===x))});
 b.classList.toggle('side',x.dataset.clip==='trop');v.pause();v.controls=false;v.muted=true;v.loop=true;v.poster=c[1];v.src=c[0];v.setAttribute('aria-label',c[2]);l.textContent='Tap to play with sound';b.hidden=false;v.load();if(!calm)v.play().catch(function(){});});});})();</script></body></html>
