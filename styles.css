@@ -113,3 +113,35 @@ footer .share :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.grand *{animation:none!important}}
 @media(max-width:760px){.grand .hero-art{grid-template-columns:1fr;gap:20px}.screen{grid-column:1;grid-row:1}.grand .post.front,.grand .post.back{grid-row:2}.grand .turn{grid-row:3;margin-top:0}}
 .grand .post{text-align:left}
+
+/* Phones: open on the card and its video, then the words and buttons. */
+@media(max-width:600px){
+.grand{padding:14px 0 8px}.grand>.wrap{display:flex;flex-direction:column;align-items:center}
+.grand>.wrap>.ctp-mark,.grand .turn{display:none}
+.grand .hero-art{order:-1;display:block;position:relative;width:100%;margin:0 0 14px;aspect-ratio:100/78}
+.grand .hero-art .post.front{position:absolute;top:6px;right:0;width:84%;transform:rotate(3deg)}
+.grand .hero-art .screen{position:absolute;left:0;bottom:0;width:70%;padding:6px;border-radius:20px;transform:rotate(-3deg);z-index:1}.screen video{border-radius:15px}
+.grand h1{font-size:40px;line-height:1.05}.kicker{font-size:18px;margin:8px 0 12px}
+.grand .acts{display:flex;gap:8px;width:100%}.grand .acts .btn{flex:1;margin:0;padding:13px 8px;font-size:15px;display:flex;align-items:center;justify-content:center}
+.grand .trust{order:1;margin:10px 0 0}.grand p.lead{order:2;margin:14px auto 0}
+}
+/* Phones: the C mark sits beside "Press play on paper." */
+@media(max-width:600px){
+.grand>.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr)}
+.grand>.wrap>*{grid-column:1/-1;justify-self:center}
+.grand .hero-art{grid-row:1}.grand>.wrap>.ctp-mark{display:block;grid-column:2;margin-right:14px;grid-row:2;align-self:center;width:62px;height:75px}
+.grand>.wrap>h1{grid-column:3;grid-row:2;text-align:left;font-size:38px;justify-self:start;max-width:200px}
+.kicker{grid-row:3}.grand .acts{grid-row:4;justify-self:stretch}.grand .trust{grid-row:5}.grand p.lead{grid-row:6}
+}
+
+/* Phones: the menu folds behind a button. */
+.menu-t,.burger{display:none}
+@media(max-width:600px){
+.menu-t{display:block;position:absolute;opacity:0;width:1px;height:1px}
+.burger{display:grid;place-items:center;width:44px;height:44px;margin-left:auto;color:var(--green);cursor:pointer;border-radius:10px}
+.menu-t:focus-visible+.burger{outline:2px solid var(--red)}
+.burger .x,.menu-t:checked+.burger .bars{display:none}.menu-t:checked+.burger .x{display:block}
+header.site nav{display:none;width:100%;flex-direction:column;font-size:16px}
+header.site .menu-t:checked~nav{display:flex}
+header.site nav a{padding:11px 2px;border-bottom:1px solid var(--line)}header.site nav a:last-child{border-bottom:0}
+}
