@@ -187,7 +187,7 @@
     var btn = $('pay'); btn.disabled = true; btn.textContent = 'Working...';
     var make = state.token ? Promise.resolve() : api('/orders', {
       product: 'upload', qty: state.qty, email: email, name: name, message: msg.value.trim(), sign_off: $('signoff').value.trim(),
-      recipients: readAddrs(), consent: { rights: true, terms: true }, website: $('website').value, source: 'upload-wizard',
+      recipients: readAddrs(), consent: { rights: true, terms: true }, website: $('website').value, border: $('c-border').checked, source: 'upload-wizard',
     }).then(function (o) { state.token = o.token; try { sessionStorage.setItem('ctp_token', o.token); } catch (e) {} });
     make.then(function () { return sendFile('video', state.video); })
       .then(function () { return sendFile('photo', state.photo); })

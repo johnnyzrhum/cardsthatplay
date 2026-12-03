@@ -87,7 +87,7 @@
     var btn = $('pay'); btn.disabled = true; btn.textContent = 'Working...';
     var make = state.token ? Promise.resolve() : api('/orders', {
       product: 'premade', qty: state.qty, email: email, name: name, message: msg.value.trim(), sign_off: $('signoff').value.trim(),
-      recipients: readAddrs(), consent: { rights: true, terms: true }, website: $('website').value, source: 'premade-wizard',
+      recipients: readAddrs(), consent: { rights: true, terms: true }, website: $('website').value, border: $('c-border').checked, source: 'premade-wizard',
       options: { scene: state.scene.key, variables: readWords() },
     }).then(function (o) { state.token = o.token; });
     make.then(function () { return api('/orders/' + state.token + '/checkout'); })

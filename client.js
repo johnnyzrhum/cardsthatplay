@@ -38,7 +38,7 @@
     ext = ext.toLowerCase();
     var btn = $('check'); btn.disabled = true; btn.textContent = 'Checking...'; $('prog').hidden = false;
     var make = state.token ? Promise.resolve() : api('/orders', { product: 'client', email: email, name: name, company: company, message: msg.value.trim(), sign_off: $('signoff').value.trim(),
-      consent: { rights: $('c-rights').checked, terms: $('c-terms').checked }, website: $('website').value, source: 'client-wizard' }).then(function (o) { state.token = o.token; });
+      consent: { rights: $('c-rights').checked, terms: $('c-terms').checked }, website: $('website').value, border: $('c-border').checked, source: 'client-wizard' }).then(function (o) { state.token = o.token; });
     make.then(function () { return api('/orders/' + state.token + '/upload-url', { kind: 'sheet', content_type: TYPES[ext], size: state.file.size, filename: state.file.name }); })
       .then(function (u) { return put(u.upload_url, state.file, TYPES[ext]).then(function () { return api('/orders/' + state.token + '/uploaded', { kind: 'sheet', path: u.path }); }); })
       .then(function (r) { state.clients = r.clients; state.amount = r.amount_cents;

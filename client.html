@@ -42,7 +42,7 @@ button.btn{border:0;cursor:pointer;font-family:inherit}button.btn:disabled{opaci
 <label for="email">Your email (we send your order link here)</label><input type="email" id="email" maxlength="200" autocomplete="email">
 <div class="hp" aria-hidden="true"><label>Website<input id="website" tabindex="-1" autocomplete="off"></label></div>
 <label for="message">Message on the back of every card</label><textarea id="message" maxlength="400" placeholder="Thank you for your business this year..."></textarea><div class="small" id="msg-count">0 / 400</div>
-<label for="signoff">Signed (optional)</label><input id="signoff" maxlength="100" placeholder="With thanks, the team at Harbor Realty">
+<label class="chk"><input type="checkbox" id="c-border"> Add an airmail border to the front of the card</label><label for="signoff">Signed (optional)</label><input id="signoff" maxlength="100" placeholder="With thanks, the team at Harbor Realty">
 <div class="err" id="e-form" hidden></div></div>
 <div class="step"><h2>Your client list</h2>
 <p class="small">A .csv or .xlsx with columns: First Name, Company, Street, Apt (optional), City, State, ZIP (Last Name optional). At least 25 clients. <a href="client-list-sample.csv" download>Download a sample</a>.</p>
@@ -54,7 +54,7 @@ button.btn{border:0;cursor:pointer;font-family:inherit}button.btn:disabled{opaci
 <label class="chk"><input type="checkbox" id="c-terms"> I agree to the <a href="terms.html" target="_blank">Terms</a> and <a href="privacy.html" target="_blank">Privacy policy</a>.</label>
 <div class="nav"><button type="button" class="btn alt" id="check">Check my list</button><button type="button" class="btn" id="pay" hidden>Pay and make my cards</button></div>
 <p class="small">We make every client's video after you pay, then print and mail the cards. Order by Friday 11 December for Christmas delivery.</p></div>
-</div></main><script src="client.js"></script>
+</div></main><script src="client.js?v=2"></script>
 <footer><div class="wrap"><strong>Cards That Play</strong> &mdash; a personalized card that plays a video. A service of JDZ Solutions.<br>
 US addresses only. <a href="terms.html">Terms</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="faq.html">Delivery</a><br>
 Questions? <a href="mailto:hello@cardsthatplay.com">hello@cardsthatplay.com</a></div></footer>

@@ -51,7 +51,7 @@ button.btn{border:0;cursor:pointer;font-family:inherit}button.btn:disabled{opaci
 <div class="nav"><button type="button" class="btn alt" id="look-back">Back</button><button type="button" class="btn" id="look-next">Next</button></div></section>
 <section class="step" id="s-message" hidden><h2>4. Message on the back</h2>
 <label for="message">Your message</label><textarea id="message" maxlength="400" placeholder="Merry Christmas! We miss you..."></textarea><div class="small" id="msg-count">0 / 400</div>
-<label for="signoff">Signed (optional)</label><input id="signoff" maxlength="100" placeholder="Love, the Rivera family"><div class="livecard"><img src="assets/theme-fireside.jpg" alt="" id="live-img"><div class="cap" id="livecap"></div><div class="qr"></div></div><p class="small">An example of the idea. You see your real card before it prints.</p><div class="err" id="e-msg" hidden></div>
+<label class="chk"><input type="checkbox" id="c-border"> Add an airmail border to the front of the card</label><label for="signoff">Signed (optional)</label><input id="signoff" maxlength="100" placeholder="Love, the Rivera family"><div class="livecard"><img src="assets/theme-fireside.jpg" alt="" id="live-img"><div class="cap" id="livecap"></div><div class="qr"></div></div><p class="small">An example of the idea. You see your real card before it prints.</p><div class="err" id="e-msg" hidden></div>
 <div class="nav"><button type="button" class="btn alt" id="msg-back">Back</button><button type="button" class="btn" id="msg-next">Next</button></div></section>
 <section class="step" id="s-address" hidden><h2>5. Who gets it</h2><p class="small">US addresses only. Your price includes 3 cards, then each extra card is $3.99 (up to 13).</p>
 <div class="qtyrow"><button type="button" class="btn alt" id="qty-minus">-</button><strong><span id="qty">3</span> cards</strong><button type="button" class="btn alt" id="qty-plus">+</button></div>
@@ -68,7 +68,7 @@ button.btn{border:0;cursor:pointer;font-family:inherit}button.btn:disabled{opaci
 <div class="err" id="e-pay" hidden></div>
 <div class="nav"><button type="button" class="btn alt" id="pay-back">Back</button><button type="button" class="btn" id="pay">Pay and make my card</button></div>
 <p class="small">Order by Friday 11 December for Christmas delivery. AI videos are not exact likenesses.</p></section>
-</div></main><script src="visuals.js"></script><script src="generate.js"></script>
+</div></main><script src="visuals.js"></script><script src="generate.js?v=2"></script>
 <footer><div class="wrap"><strong>Cards That Play</strong> &mdash; a personalized card that plays a video. A service of JDZ Solutions.<br>
 US addresses only. <a href="terms.html">Terms</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="faq.html">Delivery</a><br>
 Questions? <a href="mailto:hello@cardsthatplay.com">hello@cardsthatplay.com</a></div></footer>
