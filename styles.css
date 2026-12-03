@@ -99,3 +99,17 @@ footer .share :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .back{position:relative}.back .tagline{position:absolute;left:16px;bottom:16px;font-weight:800;font-size:17px}
 @media(max-width:520px){.logo .wm b:after{font-size:11px}.back .tagline{left:9px;bottom:10px;font-size:12px}}
 #flip:checked~.phone{visibility:hidden}
+
+/* Home page top: brand first, then the card and its video. */
+.grand{text-align:center;padding:30px 0 20px}.grand>.wrap>.ctp-mark{display:block;margin:0 auto 8px;animation:in .7s ease both}.grand .ctp-mark .c{stroke-width:9}
+.grand h1{font-size:clamp(44px,7.4vw,86px);line-height:1;margin:0;animation:in .7s .15s ease both}.grand h1 em{font-size:1.32em}
+.kicker{font-weight:700;font-size:22px;margin:14px 0 4px;color:var(--ink)}.grand p.lead{font-size:17px;margin:0 auto 18px;max-width:600px}
+.grand .trust{justify-content:center}.grand .btn{margin:0 6px 10px}
+.grand .hero-art{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center;justify-items:center;margin:34px auto 0;max-width:940px}
+.grand .post{max-width:450px}.screen{grid-column:2;grid-row:1;width:100%;max-width:450px;background:#101214;border-radius:30px;padding:10px;box-shadow:0 24px 50px rgba(10,30,20,.18)}
+.screen video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:21px}
+.grand .post.front,.grand .post.back{grid-column:1;grid-row:1}.grand .turn{grid-column:1;grid-row:2;margin-top:-14px}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.grand *{animation:none!important}}
+@media(max-width:760px){.grand .hero-art{grid-template-columns:1fr;gap:20px}.screen{grid-column:1;grid-row:1}.grand .post.front,.grand .post.back{grid-row:2}.grand .turn{grid-row:3;margin-top:0}}
+.grand .post{text-align:left}
