@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send more cards | Cards That Play</title><meta name="robots" content="noindex">
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&family=Yellowtail&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css?v=3">
+<!-- TODO: paste Google tag (gtag) and Meta pixel here once the ad accounts exist -->
+<style>
+.wiz{max-width:720px;margin:0 auto;padding:30px 20px 60px}
+.wiz h1{font-size:clamp(28px,5vw,40px);margin:.2em 0}.wiz .sub{color:var(--mute)}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow);margin-top:18px}
+.step h2{margin:0 0 6px;font-size:26px}
+.step label{display:block;font-weight:700;font-size:15px;margin:12px 0 0}
+.step input[type=text],.step input[type=email],.step input:not([type]),.step textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink);margin-top:4px}
+.step textarea{min-height:120px}
+.row3{display:grid;grid-template-columns:2fr 1fr 1.2fr;gap:10px}
+.addr{border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:6px 14px 14px}.addr legend{font-weight:700;padding:0 6px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.pick label.fileb{display:inline-block;background:var(--red);color:#fff;border-radius:10px;padding:14px 22px;cursor:pointer;margin:0}
+.pick label.fileb.alt{background:transparent;color:var(--green);border:2px solid var(--green)}
+.pick input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.pick button{margin:0}
+video,img.pv{max-width:100%;border-radius:12px;margin-top:10px;background:#000}
+img.pv{background:none}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+.err{background:#fdecea;color:#8E2420;border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px}
+.small{font-size:14px;color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400!important;margin-top:12px!important}.chk input{margin-top:5px}
+.progw{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:6px}#prog-bar{height:100%;width:0;background:var(--green);transition:width .2s}
+button.btn{border:0;cursor:pointer;font-family:inherit}button.btn:disabled{opacity:.5;cursor:not-allowed}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+#progress{color:var(--mute);font-size:14px}
+</style><script src="/gate.js"></script></head><body>
+<div class="banner">Last day to order for Christmas delivery: <strong>Friday 11 December</strong>. Orders until Monday 14 December are best effort. After that: New Year cards.</div>
+<header class="site"><div class="wrap"><a class="logo" href="index.html" aria-label="Cards That Play"><i class="glyph"></i><span class="wm"><svg class="ctp-mark" viewBox="10 4 76 92" width="28" height="34" aria-hidden="true"><path class="c" d="M80 30 V28 Q80 10 62 10 H34 Q16 10 16 28 V72 Q16 90 34 90 H62 Q80 90 80 72 V70"/><path class="p" d="M44 34 L70 50 L44 66 Z"/></svg><b>ards That <em>Play</em></b></span></a>
+<nav><a href="index.html">Family cards</a><a href="business.html">For business</a><a href="how-it-works.html">How it works</a><a href="faq.html">FAQ</a></nav></div></header>
+<main><div class="wiz"><h1>Send more cards</h1><p class="sub">The same video and picture, mailed to someone new. Nothing is made again.</p>
+<noscript><p class="err">This page needs JavaScript.</p></noscript>
+<div class="step" id="state"><p>Loading...</p></div>
+<div id="form" hidden>
+<section class="step"><h2>Who gets them</h2><p class="small">US addresses only. $4.99 for one card, $3.99 for each one after it.</p>
+<div id="addrs"></div>
+<p><button type="button" class="btn alt" id="add">Add another address</button></p></section>
+<section class="step"><h2>Message on the back</h2>
+<label for="message">Your message</label><textarea id="message" maxlength="400"></textarea>
+<p class="small">It starts with the message from your first order. It is signed the same way.</p></section>
+<section class="step"><h2>Pay and send</h2>
+<p>Total: <strong id="price-line">$4.99</strong>, paid securely with Stripe.</p>
+<label class="chk"><input type="checkbox" id="c-terms"> I agree to the <a href="terms.html" target="_blank">Terms</a> and <a href="privacy.html" target="_blank">Privacy policy</a>, and I may send cards to these people.</label>
+<div class="err" id="e-pay" role="alert" hidden></div>
+<div class="nav"><a class="btn alt" id="back" href="my-orders.html">Back to my order</a><button type="button" class="btn" id="pay">Pay and send</button></div></section>
+</div></div></main><script src="send-more.js"></script>
+<footer><div class="wrap"><strong>Cards That Play</strong> &mdash; a personalized card that plays a video. A service of JDZ Solutions.<br>
+US addresses only. <a href="terms.html">Terms</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="faq.html">Delivery</a><br>
+Questions? <a href="mailto:hello@cardsthatplay.com">hello@cardsthatplay.com</a></div></footer>
+<script src="/share.js" defer></script>
+</body></html>

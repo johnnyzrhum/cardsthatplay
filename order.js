@@ -44,6 +44,7 @@
       var extra = p.get('cancelled') && o.status !== 'paid' ? '<p>Payment was cancelled. Nothing was charged. <a href="send.html">Try again</a>.</p>' : '';
       box.innerHTML = '<h2>' + m[0] + '</h2><p>' + m[1] + '</p>' + extra + '<p class="small">Order total $' + (o.amount_cents / 100).toFixed(2) + ' &middot; ' + o.qty + ' card' + (o.qty > 1 ? 's' : '') + '. Keep this page link: it is how you check on your order.</p>';
       if (o.status === 'buyer_review' && o.preview) review(o.preview);
+      if (o.can_send_more) box.insertAdjacentHTML('beforeend', '<p><a class="btn" href="send-more.html?t=' + encodeURIComponent(t) + '">Send more cards</a></p><p class="small">The same video, mailed to someone new. $4.99 for one card, $3.99 for each one after it.</p>');
       if (p.get('paid') && ['draft', 'awaiting_payment'].indexOf(o.status) > -1 && n++ < 20) setTimeout(load, 3000);
     }).catch(function () { box.innerHTML = '<p>We could not find that order. Check the link in your email.</p>'; });
   }
