@@ -92,3 +92,10 @@ footer .share :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .turn .b,#flip:checked~.turn .a{display:none}#flip:checked~.turn .b{display:inline}#flip:focus-visible~.turn{outline:3px solid var(--red);outline-offset:2px}
 @media(max-width:520px){.front .words{left:10px;top:12px}.front .words b{font-size:18px}.front .words span{font-size:11px;margin-top:5px}.code{right:7px;bottom:7px;padding:5px}.code svg{width:64px;height:64px}.back .msg,.back .adr{padding:0 9px}.back .msg p,.to{font-size:10.5px}.stamp{width:34px;height:40px}.stamp .ctp-mark{width:18px;height:22px}.pb{width:36px;height:36px}}
 @media(max-width:520px){th,td{padding:10px 11px;font-size:15px}td{white-space:normal}}
+
+/* Tagline: under the name in the header, and on the back of the home page postcard. */
+.logo .wm b{line-height:1}
+.logo .wm b:after{content:"Press play on paper.";display:block;margin-top:2px;font-size:12.5px;font-weight:500;letter-spacing:0;color:var(--mute)}
+.back{position:relative}.back .tagline{position:absolute;left:16px;bottom:16px;font-weight:800;font-size:17px}
+@media(max-width:520px){.logo .wm b:after{font-size:11px}.back .tagline{left:9px;bottom:10px;font-size:12px}}
+#flip:checked~.phone{visibility:hidden}
