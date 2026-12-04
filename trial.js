@@ -30,6 +30,7 @@
       d.appendChild(x); box.appendChild(d);
     });
     $('likeness-row').hidden = !photos.length;
+    summary();
   }
   function add(files) {
     err('');
@@ -42,6 +43,52 @@
     });
     draw();
   }
+  var lookTitle = 'None';
+  // Videos made or opened on this device, newest first. No login: the link is the key, so it stays in this browser.
+  function mine() { try { var a = JSON.parse(localStorage.getItem('ctp_videos') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function remember(v) {
+    var all = mine(), old = all.filter(function (x) { return x.t === v.t; })[0] || {};
+    Object.keys(v).forEach(function (k) { old[k] = v[k]; });
+    try { localStorage.setItem('ctp_videos', JSON.stringify([old].concat(all.filter(function (x) { return x.t !== v.t; })).slice(0, 10))); } catch (e) {}
+  }
+  function el(tag, text, cls) { var n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; }
+  function link(href, text, cls) { var a = el('a', text, cls); a.href = href; return a; }
+  function chosenStyle() { return (document.querySelector('input[name=style]:checked') || {}).value || ''; }
+  function voiceName() { var b = document.querySelector('#voices .tile.on'); return window.ctpVoice && b ? b.textContent : ''; }
+  function soundText() {
+    if (look === 'musiconly' || window.ctpVoice === 'musiconly') return 'Music only, no voice';
+    var who = voiceName() ? ' (' + voiceName() + ')' : '';
+    return (look ? 'Music with a short spoken greeting' : 'Spoken voiceover') + who + '. No lip sync.';
+  }
+  function picks() {
+    var tile = document.querySelector('.tile[data-text].on'), text = $('theme').value.trim(), style = chosenStyle();
+    return [
+      ['Scene', tile ? tile.textContent.trim() : (text ? 'Your own description' : '')],
+      ['Style', style === 'cartoon' ? 'Cartoon (animated, drawn)' : style === 'cinematic' ? 'Photo-real' : ''],
+      ['Pictures', photos.length ? photos.length + (photos.length > 1 ? ' pictures' : ' picture') + ' of the people in it' : 'None, we make up the people'],
+      ['Title', look === 'musiconly' ? 'None, black and white' : look ? lookTitle : 'None'],
+      ['Sound', soundText()]
+    ];
+  }
+  function summary() {
+    var dl = $('picked-list'); if (!dl) return;
+    var wrap = $('voicewrap'); if (wrap && wrap.dataset.ready) wrap.hidden = look === 'musiconly';
+    dl.innerHTML = '';
+    picks().forEach(function (p) { dl.appendChild(el('dt', p[0])); dl.appendChild(el('dd', p[1] || 'Not picked yet', p[1] ? '' : 'todo')); });
+  }
+  function showMine() {
+    var all = mine(), box = $('mine'); if (!all.length) return;
+    box.appendChild(el('h2', 'Your videos on this device'));
+    var ul = el('ul');
+    all.forEach(function (v) {
+      var li = el('li');
+      li.appendChild(el('span', (v.label || 'Your video') + (v.at ? ' (' + new Date(v.at).toLocaleDateString() + ')' : '')));
+      li.appendChild(link('trial.html?t=' + encodeURIComponent(v.t), 'Watch', 'btn'));
+      if (v.theme) li.appendChild(link('trial.html?change=' + encodeURIComponent(v.t), 'Change it', 'btn alt'));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul); box.hidden = false;
+  }
   function lookTile(key, title, lines) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.dataset.key = key;
     var pic = document.createElement(key ? 'img' : 'div');
@@ -49,11 +96,17 @@
     b.appendChild(pic);
     var h = document.createElement('span'); h.textContent = title; b.appendChild(h);
     lines.forEach(function (x) { var sm = document.createElement('small'); sm.textContent = x; b.appendChild(sm); });
-    var pick = function () { look = key; Array.prototype.forEach.call($('looks').children, function (c) { var on = c === b; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); }); };
+    var pick = function () { look = key; lookTitle = title; Array.prototype.forEach.call($('looks').children, function (c) { var on = c === b; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); }); summary(); };
     b.addEventListener('click', pick); $('looks').appendChild(b); return pick;
   }
-  lookTile('', 'Surprise me', ['The AI chooses.'])();
-  api('/looks', null, 'GET').then(function (list) { list.filter(function (l) { return !/^toon-/.test(l.key); }).forEach(function (l) { lookTile(l.key, l.title, ['Music: ' + l.music, 'Voice: ' + l.voice]); }); }).catch(function () {});
+  var saved = null;                                     // choices of an earlier video, when changing it
+  var change = new URLSearchParams(location.search).get('change');
+  if (change) saved = mine().filter(function (v) { return v.t === change; })[0] || null;
+  lookTile('', 'None', ['No title or added music.', 'A voice reads a greeting.'])();
+  api('/looks', null, 'GET').then(function (list) { list.filter(function (l) { return !/^toon-/.test(l.key); }).forEach(function (l) {
+    var pick = lookTile(l.key, l.title, l.key === 'musiconly' ? ['Black and white picture.', 'Music: ' + l.music, 'No voice.'] : [l.style + ' colours', l.overlay, 'Music: ' + l.music, 'Voice: ' + l.voice]);
+    if (saved && saved.look === l.key) pick();
+  }); }).catch(function () {});
   $('cam').addEventListener('change', function (e) { add(e.target.files); e.target.value = ''; });
   $('pick').addEventListener('change', function (e) { add(e.target.files); e.target.value = ''; });
   window.ctpThemes($('theme')); window.ctpCamera($('cam'), add);
@@ -94,6 +147,7 @@
           $('status').innerHTML = '<h2>Your video is ready</h2><video controls playsinline disablepictureinpicture src="' + s.video_url.replace(/"/g, '') + '" style="max-width:100%;border-radius:12px;background:#000"></video>' +
             '<p>Want it on a real printed card, mailed to someone? Your video is already made.</p><p><a class="btn" href="generate.html?trial=' + encodeURIComponent(t) + '&e=' + encodeURIComponent(email) + '">Put it on a real card</a></p>';
           if (s.download_url) $('status').querySelector('video').insertAdjacentElement('afterend', window.ctpDownload(s.download_url));
+          afterReady(t);
         } else if (s.status === 'failed') {
           $('status').innerHTML = '<h2>We could not make this video</h2><p>' + (s.error || 'Please try again tomorrow.') + '</p>';
         } else {
@@ -103,24 +157,85 @@
       }).catch(function (e) { $('status').innerHTML = '<p class="err">' + e.message.replace(/</g, '') + '</p>'; });
     })();
   }
-  if (token) { watch(token); return; }
+  // Under a finished video: what was picked, the private link, sending it on, and changing it.
+  function afterReady(t) {
+    var v = mine().filter(function (x) { return x.t === t; })[0] || {}, box = $('status');
+    var url = location.origin + location.pathname + '?t=' + encodeURIComponent(t);
+    if (v.picks) {
+      var p = el('div', '', 'picked'), dl = el('dl'); p.appendChild(el('h3', 'What you picked'));
+      v.picks.forEach(function (x) { dl.appendChild(el('dt', x[0])); dl.appendChild(el('dd', x[1])); });
+      p.appendChild(dl); box.appendChild(p);
+    }
+    box.appendChild(el('h3', 'Keep your link'));
+    box.appendChild(el('p', 'There is no login. This private link is how you get back to your video.'));
+    var shown = el('p', url, 'linkbox'); box.appendChild(shown);
+    var copy = el('button', 'Copy link', 'btn alt'); copy.type = 'button';
+    copy.onclick = function () {
+      var select = function () { var r = document.createRange(); r.selectNodeContents(shown); var s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+      if (!navigator.clipboard) return select();
+      navigator.clipboard.writeText(url).then(function () { copy.textContent = 'Copied'; }, select);
+    };
+    box.appendChild(copy);
+
+    var send = el('div', '', 'send'); send.appendChild(el('h3', 'Send it to someone'));
+    send.appendChild(el('p', 'This opens an email in your own mail app, from you. Nothing is sent until you press send there.'));
+    var field = function (id, label) { var l = el('label', label); l.htmlFor = id; var i = el('input'); i.type = 'email'; i.id = id; i.maxLength = 200; send.appendChild(l); send.appendChild(i); return i; };
+    var to = field('send-to', 'Their email'), from = field('send-from', 'Your email (we put you on copy)');
+    from.value = v.email || '';
+    var go = el('button', 'Open the email', 'btn'); go.type = 'button';
+    var msg = el('p', '', 'err'); msg.hidden = true;
+    go.onclick = function () {
+      var ok = function (i) { return i.value.trim() && i.checkValidity(); };
+      msg.hidden = ok(to) && ok(from); msg.textContent = 'Enter their email and yours.';
+      if (!msg.hidden) return;
+      location.href = 'mailto:' + encodeURIComponent(to.value.trim()) + '?cc=' + encodeURIComponent(from.value.trim()) +
+        '&subject=' + encodeURIComponent('A holiday video for you') + '&body=' + encodeURIComponent('I made you a video:\n\n' + url + '\n');
+    };
+    var row = el('p'); row.appendChild(go); send.appendChild(row); send.appendChild(msg); box.appendChild(send);
+
+    var again = el('div', '', 'again');
+    if (v.theme) again.appendChild(link('trial.html?change=' + encodeURIComponent(t), 'Change it and make a new one', 'btn alt'));
+    again.appendChild(link('trial.html', 'All my videos', 'btn alt'));
+    box.appendChild(again);
+    box.appendChild(el('p', 'A new version is a new video; this one stays as it is. Free through the holidays.', 'small'));
+  }
+  if (token) { remember({ t: token }); watch(token); return; }
+
+  showMine();
+  if (saved) {
+    $('theme').value = saved.theme; $('theme').dispatchEvent(new Event('input'));
+    $('pets').value = saved.pets || ''; $('email').value = saved.email || '';
+    var r = document.querySelector('input[name=style][value="' + (saved.style === 'cartoon' ? 'cartoon' : 'cinematic') + '"]'); if (r) r.checked = true;
+    if (saved.pictures) $('photo-list').textContent = 'Add your pictures again: they are not kept in this browser.';
+  }
+  // Voice tiles arrive from the server after the page: label the default honestly and follow every pick.
+  new MutationObserver(function () {
+    var first = document.querySelector('#voices .tile span');
+    if (first && first.textContent === 'Surprise me') { first.textContent = 'Our choice'; $('voicewrap').dataset.ready = '1'; summary(); }
+  }).observe($('voices'), { childList: true });
+  $('form').addEventListener('click', function () { setTimeout(summary, 0); });
+  $('form').addEventListener('input', summary);
+  $('form').addEventListener('change', summary);
+  summary();
 
   $('go').addEventListener('click', function () {
     err('');
     email = $('email').value.trim();
     var theme = window.ctpWithPets($('theme').value, $('pets').value);
+    if (!chosenStyle()) return err('Pick a style: Photo-real or Cartoon.');
     if (theme.length > 500) return err('The description and pets are too long together. Please shorten them.');
     if (photos.length && !$('likeness').checked) return err('Please confirm everyone in the photos agreed to appear in the video.');
     if (!$('terms').checked) return err('Please agree to the Terms and Privacy policy.');
     var btn = $('go'); btn.disabled = true; btn.textContent = 'Working...';
-    var t;
-    api('/trials', { email: email, theme: theme, consent: { terms: true }, marketing: $('marketing').checked, style: (document.querySelector('input[name=style]:checked') || {}).value || 'cinematic', look: look || undefined, voice: window.ctpVoice || undefined, website: $('website').value })
+    var t, chosen = { theme: $('theme').value, pets: $('pets').value, email: email, style: chosenStyle(), look: look, pictures: photos.length, picks: picks() };
+    chosen.label = chosen.picks[0][1] + ', ' + (chosen.style === 'cartoon' ? 'Cartoon' : 'Photo-real');
+    api('/trials', { email: email, theme: theme, consent: { terms: true }, marketing: $('marketing').checked, style: chosen.style, look: look || undefined, voice: window.ctpVoice || undefined, website: $('website').value })
       .then(function (r) { t = r.token; var chain = Promise.resolve();
         photos.forEach(function (p) { chain = chain.then(function () { return api('/trials/' + t + '/upload-url', { content_type: p.type, size: p.file.size })
           .then(function (u) { return put(u.upload_url, p.file, p.type).then(function () { return api('/trials/' + t + '/uploaded', { path: u.path }); }); }); }); });
         return chain; })
       .then(function () { return api('/trials/' + t + '/start', { likeness: $('likeness').checked }); })
-      .then(function () { history.replaceState(null, '', 'trial.html?t=' + t); watch(t); })
+      .then(function () { chosen.t = t; chosen.at = Date.now(); remember(chosen); history.replaceState(null, '', 'trial.html?t=' + t); watch(t); })
       .catch(function (e) { btn.disabled = false; btn.textContent = 'Make my free video'; err(e.message); });
   });
 })();
