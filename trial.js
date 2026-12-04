@@ -154,9 +154,9 @@
   window.ctpThemes($('theme')); window.ctpCamera($('cam'), add);
 
   // Progress thermometer while the video is made. The backend reports only queued/processing/ready, so the bar is an
-  // honest ESTIMATE from the time spent (a free video usually takes about 4 minutes); it holds at 95% until it is ready.
-  var meterTimer = null, EXPECT = 240;
-  var STAGES = [[0, 'Getting started'], [20, 'Writing the story'], [60, 'Making the pictures'], [110, 'Filming the video'], [210, 'Adding voice, music and the finishing touches']];
+  // honest ESTIMATE from the time spent (a lip-synced video takes about 13 minutes); it holds at 95% until it is ready.
+  var meterTimer = null, EXPECT = 780;
+  var STAGES = [[0, 'Getting started'], [20, 'Writing the story'], [70, 'Making the pictures'], [130, 'Filming the video'], [230, 'Adding voice, music and the finishing touches']];
   function stopMeter() { if (meterTimer) { clearInterval(meterTimer); meterTimer = null; } }
   function startedAt(t) {
     var k = 'ctp_trial_start_' + t, v = 0;
@@ -168,13 +168,13 @@
     var t0 = startedAt(t);
     $('status').innerHTML = '<h2>Making your video...</h2><p id="meter-stage" aria-live="polite"></p>' +
       '<div class="progw" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="meter"><div id="meter-fill" style="height:100%;width:0;background:var(--green);transition:width 1s linear"></div></div>' +
-      '<p id="meter-note" style="color:var(--mute);font-size:14px">This usually takes about 4 minutes. Keep this page open. If you leave, come back on this device and it is listed under Your videos.</p>';
+      '<p id="meter-note" style="color:var(--mute);font-size:14px">Our videos take a little longer because we make them properly: allow up to 15 minutes. Keep this page open. If you leave, come back on this device and it is listed under Your videos.</p>';
     function tick() {
       var sec = Math.max(0, (Date.now() - t0) / 1000), pct = Math.min(95, Math.round(sec / EXPECT * 100)), label = STAGES[0][1];
       STAGES.forEach(function (s) { if (sec >= s[0]) label = s[1]; });
       if (!$('meter-fill')) return stopMeter();
       $('meter-fill').style.width = pct + '%'; $('meter').setAttribute('aria-valuenow', pct);
-      $('meter-stage').textContent = label + '... ' + pct + '%' + (sec > EXPECT + 120 ? ' (taking a little longer than usual)' : '');
+      $('meter-stage').textContent = label + '... ' + pct + '%' + (sec > EXPECT + 180 ? ' (taking a little longer than usual)' : '');
     }
     tick(); stopMeter(); meterTimer = setInterval(tick, 1000);
   }
@@ -194,7 +194,7 @@
           $('status').innerHTML = '<h2>We could not make this video</h2><p>' + (s.error || 'Please try again tomorrow.') + '</p>';
         } else {
           showMeter(t);
-          if (tries++ < 120) setTimeout(poll, 5000);
+          if (tries++ < 360) setTimeout(poll, 5000);   // 30 minutes: stopping earlier left finished videos unseen
         }
       }).catch(function (e) { $('status').innerHTML = '<p class="err">' + e.message.replace(/</g, '') + '</p>'; });
     })();
