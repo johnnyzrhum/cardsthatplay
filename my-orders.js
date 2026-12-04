@@ -12,9 +12,11 @@
       .catch(function (e) { throw (e instanceof TypeError ? new Error(CLOSED) : e); });
   }
   function esc(x) { var d = document.createElement('div'); d.textContent = x == null ? '' : x; return d.innerHTML; }
-  function list(orders) {
-    if (!orders.length) { box.innerHTML = '<p>No orders found for this email.</p>'; return; }
-    box.innerHTML = '<table style="width:100%;border-collapse:collapse"><thead><tr><th align="left">Ordered</th><th align="left">Card</th><th align="left">Status</th><th></th></tr></thead><tbody>' +
+  function list(orders, videos) {
+    videos = videos || [];
+    var vhtml = videos.length ? '<h2>Your free videos</h2><ul>' + videos.map(function (v) { return '<li><a href="trial.html?t=' + encodeURIComponent(v.public_token) + '">Watch: ' + esc(String(v.theme || 'Your video').slice(0, 60)) + '</a> (' + esc(new Date(v.created_at).toLocaleDateString()) + ')</li>'; }).join('') + '</ul>' : '';
+    if (!orders.length) { box.innerHTML = vhtml || '<p>Nothing found for this email.</p>'; return; }
+    box.innerHTML = vhtml + '<table style="width:100%;border-collapse:collapse"><thead><tr><th align="left">Ordered</th><th align="left">Card</th><th align="left">Status</th><th></th></tr></thead><tbody>' +
       orders.map(function (o) {
         return '<tr><td>' + esc(new Date(o.created_at).toLocaleDateString()) + '</td><td>' + esc(NAME[o.product] || o.product) + ' x ' + esc(o.qty) + '</td><td>' + esc(STATUS[o.status] || o.status) +
           '</td><td><a href="order.html?t=' + encodeURIComponent(o.public_token) + '">Open</a></td></tr>';
@@ -23,13 +25,13 @@
   if (k) {
     box.textContent = 'Loading...';
     var saved = null; try { saved = JSON.parse(sessionStorage.getItem('ctp_orders') || 'null'); } catch (e) {}
-    post('/my-orders', { token: k }).then(function (r) { try { sessionStorage.setItem('ctp_orders', JSON.stringify(r.orders)); } catch (e) {} history.replaceState(null, '', 'my-orders.html'); list(r.orders); })
-      .catch(function (e) { if (saved) list(saved); else box.innerHTML = '<p class="err">' + esc(e.message) + '</p><p><a href="my-orders.html">Get a new link</a></p>'; });
+    post('/my-orders', { token: k }).then(function (r) { try { sessionStorage.setItem('ctp_orders', JSON.stringify({ o: r.orders, v: r.videos || [] })); } catch (e) {} history.replaceState(null, '', 'my-orders.html'); list(r.orders, r.videos); })
+      .catch(function (e) { if (saved) list(saved.o || saved, saved.v); else box.innerHTML = '<p class="err">' + esc(e.message) + '</p><p><a href="my-orders.html">Get a new link</a></p>'; });
     return;
   }
   var saved2 = null; try { saved2 = JSON.parse(sessionStorage.getItem('ctp_orders') || 'null'); } catch (e) {}
-  if (saved2) { list(saved2); return; }
-  box.innerHTML = '<p>Enter the email you ordered with. We will send you a link, no password needed.</p><label>Email<input type="email" id="em" autocomplete="email" maxlength="200"></label><p><button class="btn" id="go" type="button">Email me a link</button></p><div id="msg" class="small"></div>';
+  if (saved2) { list(saved2.o || saved2, saved2.v); return; }
+  box.innerHTML = '<p>Enter the email you used for your card order or free video. We will send you a link, no password needed.</p><label>Email<input type="email" id="em" autocomplete="email" maxlength="200"></label><p><button class="btn" id="go" type="button">Email me a link</button></p><div id="msg" class="small"></div>';
   document.getElementById('go').onclick = function () {
     var b = this; b.disabled = true;
     post('/my-orders/link', { email: document.getElementById('em').value.trim() })
