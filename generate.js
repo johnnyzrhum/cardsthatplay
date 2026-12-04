@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   // Temporary photo relay (see worker/photo-relay.js). Empty = upload straight to the bucket.
-  var RELAY = '';
+  var RELAY = 'https://ctp-photo-relay.john-dodd.workers.dev/';
   var API = (window.CTP_API || 'https://cinematic-1.onrender.com/api/v1/public/cards');
   var PRICE0 = window.CTP_GENERATE_PRICE_CENTS || 0; // shown price for 3 cards, set by the page when the price is final
   var CLOSED = 'Ordering is not open just yet. Please try again soon, or write to hello@cardsthatplay.com.';

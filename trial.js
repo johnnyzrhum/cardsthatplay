@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   // Temporary photo relay (see worker/photo-relay.js). Empty = upload straight to the bucket.
-  var RELAY = '';
+  var RELAY = 'https://ctp-photo-relay.john-dodd.workers.dev/';
   var API = (window.CTP_API || 'https://cinematic-1.onrender.com/api/v1/public/cards');
   var CLOSED = 'The free video is not open just yet. Please try again soon, or write to hello@cardsthatplay.com.';
   var $ = function (id) { return document.getElementById(id); };
