@@ -4,11 +4,10 @@
   // Temporary photo relay (see worker/photo-relay.js). Empty = upload straight to the bucket.
   var RELAY = 'https://ctp-photo-relay.john-dodd.workers.dev/';
   var API = (window.CTP_API || 'https://cinematic-1.onrender.com/api/v1/public/cards');
-  var PRICE0 = window.CTP_GENERATE_PRICE_CENTS || 0; // shown price for 3 cards, set by the page when the price is final
   var CLOSED = 'Ordering is not open just yet. Please try again soon, or write to hello@cardsthatplay.com.';
   var $ = function (id) { return document.getElementById(id); };
   var QS = new URLSearchParams(location.search), TRIAL = QS.get('trial'), TRIAL_EMAIL = QS.get('e') || '';
-  var state = { look: '', qty: 3, token: null, photos: [], uploaded: {} };
+  var state = { look: '', qty: 1, token: null, photos: [], uploaded: {} };
   var steps = ['s-theme', 's-photos', 's-look', 's-message', 's-address', 's-pay'];
   function go(id) { show(steps.indexOf(id)); }
   var TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif' };
@@ -20,7 +19,7 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 401 || r.status === 404 || r.status >= 502) throw new Error(CLOSED); if (!r.ok) throw new Error((j.errors && j.errors.join(' ')) || j.error || 'Something went wrong.'); return j; }); }).catch(function (e) { throw (e instanceof TypeError ? new Error(CLOSED) : e); });
   }
   function typeOf(f) { var t = (f.type || '').toLowerCase(); if (t) return t; var m = /\.([a-z0-9]+)$/i.exec(f.name || ''); return m ? (TYPES[m[1].toLowerCase()] || '') : ''; }
-  function price(n) { return PRICE0 ? '$' + ((PRICE0 + (n - 3) * 399) / 100).toFixed(2) : ''; }
+  function price(n) { return '$' + ((n === 1 ? 499 : 1499 + Math.max(0, n - 3) * 399) / 100).toFixed(2); }
 
   // 1: description
   var theme = $('theme');
@@ -98,9 +97,9 @@
   function render() {
     var keep = readAddrs(), box = $('addrs'); box.innerHTML = '';
     for (var i = 0; i < state.qty; i++) { var b = block(i); box.appendChild(b); var k = keep[i]; if (k) Object.keys(k).forEach(function (f) { var inp = b.querySelector('[data-f=' + f + ']'); if (inp) inp.value = k[f]; }); }
-    $('qty').textContent = state.qty; $('price-line').textContent = price(state.qty) || 'shown at checkout';
+    $('qty').textContent = state.qty; $('price-line').textContent = price(state.qty);
   }
-  $('qty-minus').addEventListener('click', function () { if (state.qty > 3) { state.qty--; render(); } });
+  $('qty-minus').addEventListener('click', function () { if (state.qty > 1) { state.qty--; render(); } });
   $('qty-plus').addEventListener('click', function () { if (state.qty < 13) { state.qty++; render(); } });
   render();
   $('addr-back').addEventListener('click', function () { go('s-message'); });

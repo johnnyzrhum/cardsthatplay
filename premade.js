@@ -4,7 +4,7 @@
   var API = (window.CTP_API || 'https://cinematic-1.onrender.com/api/v1/public/cards');
   var CLOSED = 'Ordering is not open just yet. Please try again soon, or write to hello@cardsthatplay.com.';
   var $ = function (id) { return document.getElementById(id); };
-  var state = { scenes: [], scene: null, qty: 3, token: null };
+  var state = { scenes: [], scene: null, qty: 1, token: null };
   var steps = ['s-scene', 's-words', 's-message', 's-address', 's-pay'], cur = 0;
 
   function show(i) {
@@ -12,7 +12,7 @@
     $('progress').textContent = 'Step ' + (i + 1) + ' of ' + steps.length; window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function err(id, msg) { var e = $(id); e.textContent = msg || ''; e.hidden = !msg; }
-  function price(n) { return (1499 + (n - 3) * 399) / 100; }
+  function price(n) { return (n === 1 ? 499 : 1499 + Math.max(0, n - 3) * 399) / 100; }
   function api(path, body, method) {
     return fetch(API + path, { method: method || 'POST', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 401 || r.status === 404 || r.status >= 502) throw new Error(CLOSED); if (!r.ok) throw new Error((j.errors && j.errors.join(' ')) || j.error || 'Something went wrong.'); return j; }); }).catch(function (e) { throw (e instanceof TypeError ? new Error(CLOSED) : e); });
@@ -66,7 +66,7 @@
     for (var i = 0; i < state.qty; i++) { var b = block(i); box.appendChild(b); var k = keep[i]; if (k) Object.keys(k).forEach(function (f) { var inp = b.querySelector('[data-f=' + f + ']'); if (inp) inp.value = k[f]; }); }
     $('qty').textContent = state.qty; $('price-line').textContent = '$' + price(state.qty).toFixed(2); $('qty-price').textContent = '$' + price(state.qty).toFixed(2);
   }
-  $('qty-minus').addEventListener('click', function () { if (state.qty > 3) { state.qty--; render(); } });
+  $('qty-minus').addEventListener('click', function () { if (state.qty > 1) { state.qty--; render(); } });
   $('qty-plus').addEventListener('click', function () { if (state.qty < 13) { state.qty++; render(); } });
   render();
   $('addr-back').addEventListener('click', function () { show(2); });

@@ -55,10 +55,10 @@
   function link(href, text, cls) { var a = el('a', text, cls); a.href = href; return a; }
   function chosenStyle() { return (document.querySelector('input[name=style]:checked') || {}).value || ''; }
   function voiceName() { var b = document.querySelector('#voices .tile.on'); return window.ctpVoice && b ? b.textContent : ''; }
+  function isSilent() { return look === 'musiconly' || window.ctpVoice === 'music'; }
   function soundText() {
-    if (look === 'musiconly' || window.ctpVoice === 'musiconly') return 'Music only, no voice';
-    var who = voiceName() ? ' (' + voiceName() + ')' : '';
-    return (look ? 'Music with a short spoken greeting' : 'Spoken voiceover') + who + '. No lip sync.';
+    if (isSilent()) return 'Music only, no voice';
+    return voiceName() ? 'Spoken greeting (' + voiceName() + ')' + (look ? ' with music' : '') : '';
   }
   function picks() {
     var tile = document.querySelector('.tile[data-text].on'), text = $('theme').value.trim(), style = chosenStyle();
@@ -211,7 +211,9 @@
   // Voice tiles arrive from the server after the page: label the default honestly and follow every pick.
   new MutationObserver(function () {
     var first = document.querySelector('#voices .tile span');
-    if (first && first.textContent === 'Surprise me') { first.textContent = 'Our choice'; $('voicewrap').dataset.ready = '1'; summary(); }
+    if (first && first.textContent === 'Surprise me') { first.parentNode.remove(); $('voicewrap').dataset.ready = '1';
+      if (saved && saved.voiceTitle) Array.prototype.forEach.call(document.querySelectorAll('#voices .tile'), function (b) { if (b.textContent === saved.voiceTitle) b.click(); });
+      summary(); }
   }).observe($('voices'), { childList: true });
   $('form').addEventListener('click', function () { setTimeout(summary, 0); });
   $('form').addEventListener('input', summary);
@@ -223,11 +225,12 @@
     email = $('email').value.trim();
     var theme = window.ctpWithPets($('theme').value, $('pets').value);
     if (!chosenStyle()) return err('Pick a style: Photo-real or Cartoon.');
+    if ($('voicewrap').dataset.ready && !isSilent() && !window.ctpVoice) return err('Pick a voice, so it fits the person in the video.');
     if (theme.length > 500) return err('The description and pets are too long together. Please shorten them.');
     if (photos.length && !$('likeness').checked) return err('Please confirm everyone in the photos agreed to appear in the video.');
     if (!$('terms').checked) return err('Please agree to the Terms and Privacy policy.');
     var btn = $('go'); btn.disabled = true; btn.textContent = 'Working...';
-    var t, chosen = { theme: $('theme').value, pets: $('pets').value, email: email, style: chosenStyle(), look: look, pictures: photos.length, picks: picks() };
+    var t, chosen = { theme: $('theme').value, pets: $('pets').value, email: email, style: chosenStyle(), voice: window.ctpVoice, voiceTitle: voiceName(), look: look, pictures: photos.length, picks: picks() };
     chosen.label = chosen.picks[0][1] + ', ' + (chosen.style === 'cartoon' ? 'Cartoon' : 'Photo-real');
     api('/trials', { email: email, theme: theme, consent: { terms: true }, marketing: $('marketing').checked, style: chosen.style, look: look || undefined, voice: window.ctpVoice || undefined, website: $('website').value })
       .then(function (r) { t = r.token; var chain = Promise.resolve();

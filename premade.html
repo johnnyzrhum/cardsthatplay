@@ -42,11 +42,11 @@ button.btn{border:0;cursor:pointer;font-family:inherit}button.btn:disabled{opaci
 <label for="message">Your message</label><textarea id="message" maxlength="400" placeholder="Merry Christmas! We miss you..."></textarea><div class="small" id="msg-count">0 / 400</div>
 <label class="chk"><input type="checkbox" id="c-border"> Add an airmail border to the front of the card</label><label for="signoff">Signed (optional)</label><input id="signoff" maxlength="100" placeholder="Love, the Rivera family"><div class="err" id="e-msg" hidden></div>
 <div class="nav"><button type="button" class="btn alt" id="msg-back">Back</button><button type="button" class="btn" id="msg-next">Next</button></div></section>
-<section class="step" id="s-address" hidden><h2>4. Who gets it</h2><p class="small">US addresses only. $14.99 includes 3 cards, then $3.99 for each extra card (up to 13).</p>
-<div class="qtyrow"><button type="button" class="btn alt" id="qty-minus">-</button><strong><span id="qty">3</span> cards</strong><button type="button" class="btn alt" id="qty-plus">+</button><span id="qty-price"></span></div>
+<section class="step" id="s-address" hidden><h2>4. Who gets it</h2><p class="small">US addresses only. One card is $4.99, two or three are $14.99, then $3.99 for each extra card (up to 13).</p>
+<div class="qtyrow"><button type="button" class="btn alt" id="qty-minus">-</button><strong><span id="qty">1</span> card(s)</strong><button type="button" class="btn alt" id="qty-plus">+</button><span id="qty-price"></span></div>
 <div id="addrs"></div><div class="err" id="e-addr" hidden></div>
 <div class="nav"><button type="button" class="btn alt" id="addr-back">Back</button><button type="button" class="btn" id="addr-next">Next</button></div></section>
-<section class="step" id="s-pay" hidden><h2>5. Pay and send</h2><p>Total: <strong id="price-line">$14.99</strong>, paid securely with Stripe.</p>
+<section class="step" id="s-pay" hidden><h2>5. Pay and send</h2><p>Total: <strong id="price-line">$4.99</strong>, paid securely with Stripe.</p>
 <label for="yourname">Your name</label><input id="yourname" autocomplete="name" maxlength="100">
 <label for="email">Your email (we send your order link here)</label><input type="email" id="email" autocomplete="email" maxlength="200">
 <div class="hp" aria-hidden="true"><label>Website<input id="website" tabindex="-1" autocomplete="off"></label></div>
@@ -55,7 +55,7 @@ button.btn{border:0;cursor:pointer;font-family:inherit}button.btn:disabled{opaci
 <div class="err" id="e-pay" hidden></div>
 <div class="nav"><button type="button" class="btn alt" id="pay-back">Back</button><button type="button" class="btn" id="pay">Pay and send</button></div>
 </section>
-</div></main><script src="premade.js?v=2"></script>
+</div></main><script src="premade.js?v=3"></script>
 <footer><div class="wrap"><strong>Cards That Play</strong> &mdash; personalized cards that play. A service of <a href="https://www.jdzsolutions.co/">JDZ Solutions, LLC</a> &middot; Powered by <a href="https://www.flipick.com">Flipick Video Studio</a>.<br>
 US addresses only. <a href="terms.html">Terms</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="faq.html">Delivery</a><br>
 Questions? <a href="mailto:hello@cardsthatplay.com">hello@cardsthatplay.com</a></div></footer>
