@@ -87,7 +87,7 @@
       if (v.theme) li.appendChild(link('trial.html?change=' + encodeURIComponent(v.t), 'Change it', 'btn alt'));
       ul.appendChild(li);
     });
-    box.appendChild(ul); box.hidden = false;
+    box.appendChild(ul); box.appendChild(el('p', 'A finished video is never edited. "Change it" starts a new one and keeps this one. Videos made before today have only Watch.', 'small')); box.hidden = false;
   }
   function lookTile(key, title, lines) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.dataset.key = key;
