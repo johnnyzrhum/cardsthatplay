@@ -58,12 +58,38 @@
   $('pick').addEventListener('change', function (e) { add(e.target.files); e.target.value = ''; });
   window.ctpThemes($('theme')); window.ctpCamera($('cam'), add);
 
+  // Progress thermometer while the video is made. The backend reports only queued/processing/ready, so the bar is an
+  // honest ESTIMATE from the time spent (a free video usually takes about 4 minutes); it holds at 95% until it is ready.
+  var meterTimer = null, EXPECT = 240;
+  var STAGES = [[0, 'Getting started'], [20, 'Writing the story'], [60, 'Making the pictures'], [110, 'Filming the video'], [210, 'Adding voice, music and the finishing touches']];
+  function stopMeter() { if (meterTimer) { clearInterval(meterTimer); meterTimer = null; } }
+  function startedAt(t) {
+    var k = 'ctp_trial_start_' + t, v = 0;
+    try { v = parseInt(localStorage.getItem(k), 10) || 0; if (!v) { v = Date.now(); localStorage.setItem(k, String(v)); } } catch (e) { v = v || Date.now(); }
+    return v;
+  }
+  function showMeter(t) {
+    if ($('meter-fill')) return;                       // already drawn: the timer keeps it moving
+    var t0 = startedAt(t);
+    $('status').innerHTML = '<h2>Making your video...</h2><p id="meter-stage" aria-live="polite"></p>' +
+      '<div class="progw" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="meter"><div id="meter-fill" style="height:100%;width:0;background:var(--green);transition:width 1s linear"></div></div>' +
+      '<p id="meter-note" style="color:var(--mute);font-size:14px">This usually takes about 4 minutes. You can leave this page: we will email you the link when it is ready.</p>';
+    function tick() {
+      var sec = Math.max(0, (Date.now() - t0) / 1000), pct = Math.min(95, Math.round(sec / EXPECT * 100)), label = STAGES[0][1];
+      STAGES.forEach(function (s) { if (sec >= s[0]) label = s[1]; });
+      if (!$('meter-fill')) return stopMeter();
+      $('meter-fill').style.width = pct + '%'; $('meter').setAttribute('aria-valuenow', pct);
+      $('meter-stage').textContent = label + '... ' + pct + '%' + (sec > EXPECT + 120 ? ' (taking a little longer than usual)' : '');
+    }
+    tick(); stopMeter(); meterTimer = setInterval(tick, 1000);
+  }
   function step(n) { Array.prototype.forEach.call($('bar').children, function (c, i) { c.classList.toggle('on', i < n); }); }
   function watch(t) {
     step(2); $('form').hidden = true; $('status').hidden = false; token = t;
     var tries = 0;
     (function poll() {
       api('/trials/' + encodeURIComponent(t), null, 'GET').then(function (s) {
+        if (s.status === 'ready' || s.status === 'failed') stopMeter();
         if (s.status === 'ready') {
           $('status').innerHTML = '<h2>Your video is ready</h2><video controls playsinline disablepictureinpicture src="' + s.video_url.replace(/"/g, '') + '" style="max-width:100%;border-radius:12px;background:#000"></video>' +
             '<p>Want it on a real printed card, mailed to someone? Your video is already made.</p><p><a class="btn" href="generate.html?trial=' + encodeURIComponent(t) + '&e=' + encodeURIComponent(email) + '">Put it on a real card</a></p>';
@@ -71,7 +97,7 @@
         } else if (s.status === 'failed') {
           $('status').innerHTML = '<h2>We could not make this video</h2><p>' + (s.error || 'Please try again tomorrow.') + '</p>';
         } else {
-          $('status').innerHTML = '<h2>Making your video...</h2><p>This takes a few minutes. You can leave this page: we will email you the link when it is ready.</p>';
+          showMeter(t);
           if (tries++ < 120) setTimeout(poll, 5000);
         }
       }).catch(function (e) { $('status').innerHTML = '<p class="err">' + e.message.replace(/</g, '') + '</p>'; });
