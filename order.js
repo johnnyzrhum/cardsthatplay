@@ -30,6 +30,7 @@
     if (pv.message) h += '<p class="small">' + MSGBACK + esc(pv.message) + '</p>';
     h += '<p><button class="btn" id="approve" type="button">Approve and print</button></p>';
     if (pv.can_redo) h += '<p class="small">Not right? You can ask for one change, free.</p><textarea id="note" maxlength="300" placeholder="What should change?" style="width:100%;min-height:70px"></textarea><p><button class="btn alt" id="redo" type="button">Make a change</button></p>';
+    else h += '<p class="small">Something not right? Do not approve it: write to <a href="mailto:hello@cardsthatplay.com">hello@cardsthatplay.com</a> with this page link.</p>';
     h += '<div class="err" id="rv-err" hidden></div>';
     box.insertAdjacentHTML('beforeend', h);
     var vid = box.querySelector('video'); if (vid && pv.download_url) vid.insertAdjacentElement('afterend', window.ctpDownload(pv.download_url));

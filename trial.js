@@ -202,14 +202,14 @@
   // Under a finished video: what was picked, the private link, sending it on, and changing it.
   function afterReady(t) {
     var v = mine().filter(function (x) { return x.t === t; })[0] || {}, box = $('status');
-    var url = location.origin + location.pathname + '?t=' + encodeURIComponent(t);
+    var url = new URL('watch.html?t=' + encodeURIComponent(t), location.href).href;   // shared links show the video only
     if (v.picks) {
       var p = el('div', '', 'picked'), dl = el('dl'); p.appendChild(el('h3', 'What you picked'));
       v.picks.forEach(function (x) { dl.appendChild(el('dt', x[0])); dl.appendChild(el('dd', x[1])); });
       p.appendChild(dl); box.appendChild(p);
     }
     box.appendChild(el('h3', 'Keep your link'));
-    box.appendChild(el('p', session() ? 'This private link opens your video. It is also listed under My videos and orders.' : 'This private link is how you get back to your video. Anyone with it can watch.'));
+    box.appendChild(el('p', session() ? 'This private link shows only your video. It is also listed under My videos and orders.' : 'This private link shows only your video. Keep it, or send it on. Anyone with it can watch.'));
     if (session()) box.appendChild(link('my-orders.html', 'My videos and orders', 'btn alt'));
     var shown = el('p', url, 'linkbox'); box.appendChild(shown);
     var copy = el('button', 'Copy link', 'btn alt'); copy.type = 'button';
