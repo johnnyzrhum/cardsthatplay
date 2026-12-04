@@ -160,7 +160,7 @@
     var t0 = startedAt(t);
     $('status').innerHTML = '<h2>Making your video...</h2><p id="meter-stage" aria-live="polite"></p>' +
       '<div class="progw" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="meter"><div id="meter-fill" style="height:100%;width:0;background:var(--green);transition:width 1s linear"></div></div>' +
-      '<p id="meter-note" style="color:var(--mute);font-size:14px">This usually takes about 4 minutes. You can leave this page: we will email you the link when it is ready.</p>';
+      '<p id="meter-note" style="color:var(--mute);font-size:14px">This usually takes about 4 minutes. Keep this page open. If you leave, come back on this device and it is listed under Your videos.</p>';
     function tick() {
       var sec = Math.max(0, (Date.now() - t0) / 1000), pct = Math.min(95, Math.round(sec / EXPECT * 100)), label = STAGES[0][1];
       STAGES.forEach(function (s) { if (sec >= s[0]) label = s[1]; });
