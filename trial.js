@@ -1,6 +1,8 @@
 // Cards That Play: free AI video (watch-only). Describe it, optionally add photos, we make it and email the link.
 (function () {
   'use strict';
+  // Temporary photo relay (see worker/photo-relay.js). Empty = upload straight to the bucket.
+  var RELAY = '';
   var API = (window.CTP_API || 'https://cinematic-1.onrender.com/api/v1/public/cards');
   var CLOSED = 'The free video is not open just yet. Please try again soon, or write to hello@cardsthatplay.com.';
   var $ = function (id) { return document.getElementById(id); };
@@ -15,7 +17,7 @@
   }
   function typeOf(f) { var t = (f.type || '').toLowerCase(); if (t) return t; var m = /\.([a-z0-9]+)$/i.exec(f.name || ''); return m ? (TYPES[m[1].toLowerCase()] || '') : ''; }
   function put(url, file, type) {
-    return new Promise(function (res, rej) { var x = new XMLHttpRequest(); x.open('PUT', url); x.setRequestHeader('Content-Type', type);
+    return new Promise(function (res, rej) { var x = new XMLHttpRequest(); x.open('PUT', RELAY ? RELAY + '?u=' + encodeURIComponent(url) : url); x.setRequestHeader('Content-Type', type);
       x.onload = function () { x.status < 300 ? res() : rej(new Error('upload ' + x.status)); }; x.onerror = function () { rej(new Error(CLOSED)); }; x.send(file); });
   }
   function draw() {

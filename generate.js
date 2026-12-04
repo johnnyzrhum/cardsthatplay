@@ -1,6 +1,8 @@
 // Cards That Play: AI card wizard. Describe it, add photos, message, addresses, pay. The video is made AFTER payment.
 (function () {
   'use strict';
+  // Temporary photo relay (see worker/photo-relay.js). Empty = upload straight to the bucket.
+  var RELAY = '';
   var API = (window.CTP_API || 'https://cinematic-1.onrender.com/api/v1/public/cards');
   var PRICE0 = window.CTP_GENERATE_PRICE_CENTS || 0; // shown price for 3 cards, set by the page when the price is final
   var CLOSED = 'Ordering is not open just yet. Please try again soon, or write to hello@cardsthatplay.com.';
@@ -112,7 +114,7 @@
   $('pay-back').addEventListener('click', function () { go('s-address'); });
   function put(url, file, type, cb) {
     return new Promise(function (res, rej) {
-      var x = new XMLHttpRequest(); x.open('PUT', url); x.setRequestHeader('Content-Type', type);
+      var x = new XMLHttpRequest(); x.open('PUT', RELAY ? RELAY + '?u=' + encodeURIComponent(url) : url); x.setRequestHeader('Content-Type', type);
       x.upload.onprogress = function (e) { if (e.lengthComputable) cb(e.loaded / e.total); };
       x.onload = function () { x.status < 300 ? res() : rej(new Error('upload ' + x.status)); }; x.onerror = function () { rej(new Error('network')); }; x.send(file);
     });
