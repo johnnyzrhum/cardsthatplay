@@ -4,7 +4,7 @@
   var p = new URLSearchParams(location.search), t = p.get('t');
   var box = document.getElementById('status');
   var MSG = {
-    draft: ['Not paid yet', 'Your order was started but not paid. <a href="send.html">Start again</a>.'],
+    draft: ['Not paid yet', 'Your order was started but not paid. <a href="index.html#options">Start again</a>.'],
     awaiting_payment: ['Waiting for payment', 'We have not received your payment yet. If you just paid, this page updates in a moment.'],
     buyer_review: ['Check your card', 'Watch your video and look at the card. Nothing is printed until you approve it.'],
     paid: ['Payment received', 'Thank you. We are preparing your card and will email you a preview.'],
@@ -41,7 +41,7 @@
   function load() {
     fetch(API + '/orders/' + encodeURIComponent(t)).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }).then(function (o) {
       var m = MSG[o.status] || [o.status, ''];
-      var extra = p.get('cancelled') && o.status !== 'paid' ? '<p>Payment was cancelled. Nothing was charged. <a href="send.html">Try again</a>.</p>' : '';
+      var extra = p.get('cancelled') && o.status !== 'paid' ? '<p>Payment was cancelled. Nothing was charged. <a href="index.html#options">Try again</a>.</p>' : '';
       box.innerHTML = '<h2>' + m[0] + '</h2><p>' + m[1] + '</p>' + extra + '<p class="small">Order total $' + (o.amount_cents / 100).toFixed(2) + ' &middot; ' + o.qty + ' card' + (o.qty > 1 ? 's' : '') + '. Keep this page link: it is how you check on your order.</p>';
       if (o.status === 'buyer_review' && o.preview) review(o.preview);
       if (o.can_send_more) box.insertAdjacentHTML('beforeend', '<p><a class="btn" href="send-more.html?t=' + encodeURIComponent(t) + '">Send more cards</a></p><p class="small">The same video, mailed to someone new. $4.99 for one card, $3.99 for each one after it.</p>');
