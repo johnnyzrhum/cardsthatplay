@@ -157,3 +157,5 @@ body.home .logo .wm b:after{display:none}
 .grand>.wrap>.tagl{grid-row:3}.grand>.wrap>.kicker{grid-row:4;font-size:16px;margin:2px 0 12px}
 .grand>.wrap>.acts{grid-row:5}.grand>.wrap>.soon{grid-row:6;margin:10px 0 0}.grand>.wrap>.trust{grid-row:7;order:0}.grand>.wrap>p.lead{grid-row:8;order:0}
 }
+.code{text-align:center}.code>span{display:block;margin-top:5px;font:700 9.5px/1.2 'Figtree',system-ui,sans-serif;color:#14432F;white-space:nowrap}
+@media(max-width:520px){.code>span{font-size:6.5px;margin-top:3px}}
