@@ -48,9 +48,10 @@
   // Optional sign-in. The session is a key kept in this browser; guests have none.
   function session() { try { var x = JSON.parse(localStorage.getItem('ctp_session') || 'null'); return x && x.s ? x : null; } catch (e) { return null; } }
   function forget() { try { localStorage.removeItem('ctp_session'); sessionStorage.removeItem('ctp_orders'); } catch (e) {} }
+  var accounts = false;                                 // true once the server says it has sender accounts
   function who() {
     var x = session();
-    $('who-out').hidden = !!x || $('who-out').dataset.off === '1'; $('who-in').hidden = !x;
+    $('who-out').hidden = !!x || !accounts; $('who-in').hidden = !x;
     $('who-email').textContent = x ? x.email : '';
     $('email').readOnly = !!x;
     if (x) $('email').value = x.email;
@@ -60,18 +61,25 @@
     Array.prototype.forEach.call(document.querySelectorAll('input[name=who]'), function (r) {
       r.addEventListener('change', function () { $('signin-box').hidden = r.value !== 'signin'; if (!$('signin-email').value) $('signin-email').value = $('email').value; });
     });
-    $('signin-go').onclick = function () {
-      var i = $('signin-email'), b = this;
-      if (!i.value.trim() || !i.checkValidity()) return say('Enter your email.');
-      b.disabled = true; say('Sending...');
-      fetch(API + '/signin/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: i.value.trim() }) })
-        .then(function (r) {
-          if (r.status === 404 || r.status === 401) return say('Sign-in is opening soon. Please continue as a guest for now.');
-          return r.json().then(function (j) { say(j.message || j.error || 'Please try again, or continue as a guest.'); });
-        })
+    var enter = function () {
+      var i = $('signin-email'), p = $('signin-pass'), b = $('signin-go');
+      if (!i.value.trim() || !i.checkValidity() || !p.value) return say('Enter your email and password.');
+      b.disabled = true; say('Signing in...');
+      fetch(API + '/signin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: i.value.trim(), password: p.value }) })
+        .then(function (r) { return r.json().then(function (j) {
+          if (!r.ok || !j.session) return say(j.error || 'Please try again, or continue as a guest.');
+          try { localStorage.setItem('ctp_session', JSON.stringify({ s: j.session, email: j.email })); } catch (e) { return say('This browser does not keep a sign-in. Please continue as a guest.'); }
+          p.value = ''; say(''); who(); summary();
+        }); })
         .catch(function () { say('Sign-in is not available right now. Please continue as a guest.'); })
         .then(function () { b.disabled = false; });
     };
+    $('signin-go').onclick = enter;
+    $('signin-pass').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); enter(); } };
+    // Offer sign-in only where the server has accounts; an older server answers differently.
+    fetch(API + '/me', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { accounts = j.error === 'Please sign in again.'; who(); }).catch(function () {});
     $('signout').onclick = function () {
       var x = session(); forget(); $('email').value = ''; who();
       if (x) api('/signout', { session: x.s }).catch(function () {});
