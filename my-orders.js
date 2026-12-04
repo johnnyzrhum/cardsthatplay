@@ -42,7 +42,7 @@
       fetch(API + '/signin/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email }) })
         .then(function (r) {
           // Until the server has sign-in, the older link (for people who already have a video or order) still works.
-          if (r.status === 404) return post('/my-orders/link', { email: email }).then(function (j) { say(j.message); });
+          if (r.status === 404 || r.status === 401) return post('/my-orders/link', { email: email }).then(function (j) { say(j.message); });
           return r.json().then(function (j) { say(j.message || j.error || 'Something went wrong.'); });
         })
         .catch(function (e) { say(e instanceof TypeError ? CLOSED : e.message); });

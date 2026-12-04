@@ -66,7 +66,7 @@
       b.disabled = true; say('Sending...');
       fetch(API + '/signin/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: i.value.trim() }) })
         .then(function (r) {
-          if (r.status === 404) return say('Sign-in is opening soon. Please continue as a guest for now.');
+          if (r.status === 404 || r.status === 401) return say('Sign-in is opening soon. Please continue as a guest for now.');
           return r.json().then(function (j) { say(j.message || j.error || 'Please try again, or continue as a guest.'); });
         })
         .catch(function () { say('Sign-in is not available right now. Please continue as a guest.'); })
