@@ -50,7 +50,7 @@
   function forget() { try { localStorage.removeItem('ctp_session'); sessionStorage.removeItem('ctp_orders'); } catch (e) {} }
   function who() {
     var x = session();
-    $('who-out').hidden = !!x; $('who-in').hidden = !x;
+    $('who-out').hidden = !!x || $('who-out').dataset.off === '1'; $('who-in').hidden = !x;
     $('who-email').textContent = x ? x.email : '';
     $('email').readOnly = !!x;
     if (x) $('email').value = x.email;

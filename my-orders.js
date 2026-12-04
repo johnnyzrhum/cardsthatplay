@@ -35,18 +35,7 @@
     document.getElementById('signout').onclick = function () { forget(); post('/signout', { session: x.s }).catch(function () {}).then(function () { form(); }); };
   }
   function form(note) {
-    box.innerHTML = (note ? '<p class="err">' + esc(note) + '</p>' : '') + '<p>Enter your email and we will send you a link to sign in. No password needed.</p><label>Email<input type="email" id="em" autocomplete="email" maxlength="200"></label><p><button class="btn" id="go" type="button">Email me a link</button></p><div id="msg" class="small" role="status"></div><p class="small">You do not need to sign in to make a video: <a href="trial.html">continue as a guest</a>.</p>';
-    document.getElementById('go').onclick = function () {
-      var b = this, email = document.getElementById('em').value.trim(), say = function (m) { document.getElementById('msg').textContent = m; b.disabled = false; };
-      b.disabled = true;
-      fetch(API + '/signin/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email }) })
-        .then(function (r) {
-          // Until the server has sign-in, the older link (for people who already have a video or order) still works.
-          if (r.status === 404 || r.status === 401) return post('/my-orders/link', { email: email }).then(function (j) { say(j.message); });
-          return r.json().then(function (j) { say(j.message || j.error || 'Something went wrong.'); });
-        })
-        .catch(function (e) { say(e instanceof TypeError ? CLOSED : e.message); });
-    };
+    box.innerHTML = (note ? '<p class="err">' + esc(note) + '</p>' : '') + '<p><b>Sign-in with your email and a password is opening soon.</b></p><p>Until then, keep the private link to each video. Videos made on this device are listed on the <a href="trial.html">free video page</a>.</p><p>Need help with an order? Write to <a href="mailto:hello@cardsthatplay.com">hello@cardsthatplay.com</a>.</p>';
   }
   function mySession(note) {
     var x = session();
