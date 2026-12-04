@@ -11,7 +11,8 @@
   function err(m) { var e = $('e'); e.textContent = m || ''; e.hidden = !m; }
   function api(path, body, method) {
     return fetch(API + path, { method: method || 'POST', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
-      .then(function (r) { if (r.status === 401 || r.status === 404 && !/trials\//.test(path) || r.status >= 502) throw new Error(CLOSED);
+      .then(function (r) { if (r.status === 401 && path === '/trials') { forget(); who(); throw new Error('Your sign-in ran out. Sign in again, or continue as a guest.'); }
+        if (r.status === 401 || r.status === 404 && !/trials\//.test(path) || r.status >= 502) throw new Error(CLOSED);
         return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error((j.errors && j.errors.join(' ')) || j.error || 'Something went wrong.'); return j; }); })
       .catch(function (e) { throw (e instanceof TypeError ? new Error(CLOSED) : e); });
   }
@@ -44,6 +45,39 @@
     draw();
   }
   var lookTitle = 'None';
+  // Optional sign-in. The session is a key kept in this browser; guests have none.
+  function session() { try { var x = JSON.parse(localStorage.getItem('ctp_session') || 'null'); return x && x.s ? x : null; } catch (e) { return null; } }
+  function forget() { try { localStorage.removeItem('ctp_session'); sessionStorage.removeItem('ctp_orders'); } catch (e) {} }
+  function who() {
+    var x = session();
+    $('who-out').hidden = !!x; $('who-in').hidden = !x;
+    $('who-email').textContent = x ? x.email : '';
+    $('email').readOnly = !!x;
+    if (x) $('email').value = x.email;
+  }
+  function signinUI() {
+    var say = function (m) { $('signin-msg').textContent = m; };
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=who]'), function (r) {
+      r.addEventListener('change', function () { $('signin-box').hidden = r.value !== 'signin'; if (!$('signin-email').value) $('signin-email').value = $('email').value; });
+    });
+    $('signin-go').onclick = function () {
+      var i = $('signin-email'), b = this;
+      if (!i.value.trim() || !i.checkValidity()) return say('Enter your email.');
+      b.disabled = true; say('Sending...');
+      fetch(API + '/signin/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: i.value.trim() }) })
+        .then(function (r) {
+          if (r.status === 404) return say('Sign-in is opening soon. Please continue as a guest for now.');
+          return r.json().then(function (j) { say(j.message || j.error || 'Please try again, or continue as a guest.'); });
+        })
+        .catch(function () { say('Sign-in is not available right now. Please continue as a guest.'); })
+        .then(function () { b.disabled = false; });
+    };
+    $('signout').onclick = function () {
+      var x = session(); forget(); $('email').value = ''; who();
+      if (x) api('/signout', { session: x.s }).catch(function () {});
+    };
+    who();
+  }
   // Videos made or opened on this device, newest first. No login: the link is the key, so it stays in this browser.
   function mine() { try { var a = JSON.parse(localStorage.getItem('ctp_videos') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function remember(v) {
@@ -167,7 +201,8 @@
       p.appendChild(dl); box.appendChild(p);
     }
     box.appendChild(el('h3', 'Keep your link'));
-    box.appendChild(el('p', 'There is no login. This private link is how you get back to your video.'));
+    box.appendChild(el('p', session() ? 'This private link opens your video. It is also listed under My videos and orders.' : 'This private link is how you get back to your video. Anyone with it can watch.'));
+    if (session()) box.appendChild(link('my-orders.html', 'My videos and orders', 'btn alt'));
     var shown = el('p', url, 'linkbox'); box.appendChild(shown);
     var copy = el('button', 'Copy link', 'btn alt'); copy.type = 'button';
     copy.onclick = function () {
@@ -202,9 +237,10 @@
   if (token) { remember({ t: token }); watch(token); return; }
 
   showMine();
+  signinUI();
   if (saved) {
     $('theme').value = saved.theme; $('theme').dispatchEvent(new Event('input'));
-    $('pets').value = saved.pets || ''; $('email').value = saved.email || '';
+    $('pets').value = saved.pets || ''; if (!session()) $('email').value = saved.email || '';
     var r = document.querySelector('input[name=style][value="' + (saved.style === 'cartoon' ? 'cartoon' : 'cinematic') + '"]'); if (r) r.checked = true;
     if (saved.pictures) $('photo-list').textContent = 'Add your pictures again: they are not kept in this browser.';
   }
@@ -232,7 +268,7 @@
     var btn = $('go'); btn.disabled = true; btn.textContent = 'Working...';
     var t, chosen = { theme: $('theme').value, pets: $('pets').value, email: email, style: chosenStyle(), voice: window.ctpVoice, voiceTitle: voiceName(), look: look, pictures: photos.length, picks: picks() };
     chosen.label = chosen.picks[0][1] + ', ' + (chosen.style === 'cartoon' ? 'Cartoon' : 'Photo-real');
-    api('/trials', { email: email, theme: theme, consent: { terms: true }, marketing: $('marketing').checked, style: chosen.style, look: look || undefined, voice: window.ctpVoice || undefined, website: $('website').value })
+    api('/trials', { email: email, theme: theme, consent: { terms: true }, marketing: $('marketing').checked, style: chosen.style, look: look || undefined, voice: window.ctpVoice || undefined, website: $('website').value, session: session() ? session().s : undefined })
       .then(function (r) { t = r.token; var chain = Promise.resolve();
         photos.forEach(function (p) { chain = chain.then(function () { return api('/trials/' + t + '/upload-url', { content_type: p.type, size: p.file.size })
           .then(function (u) { return put(u.upload_url, p.file, p.type).then(function () { return api('/trials/' + t + '/uploaded', { path: u.path }); }); }); }); });
