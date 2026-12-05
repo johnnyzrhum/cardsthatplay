@@ -163,3 +163,7 @@ body.home .logo .wm b:after{display:none}
 .tile .pl{position:absolute;top:8px;right:8px;min-width:34px;height:34px;padding:0 8px;border-radius:999px;background:var(--green);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font:700 13px Figtree,system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .tile .pl.on{background:var(--red);color:#fff}
 .tile .pl:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#cambox{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(0,0,0,.92);padding:16px}
+#cambox[hidden]{display:none}
+#cambox video{width:100%;max-width:520px;max-height:70vh;object-fit:cover;border-radius:16px;background:#000;transform:scaleX(-1)}
+#cambox>div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
