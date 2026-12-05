@@ -36,6 +36,7 @@
 .mkc .selfie{display:inline-block;cursor:pointer}.pv[hidden]{display:none}.pv{margin-top:12px;display:flex;gap:12px;align-items:center}.pv img{width:84px;height:84px;object-fit:cover;border-radius:50%;border:3px solid var(--green)}.pv small{color:var(--mute);font-size:14px}
 .mkc .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mkc .themes button{padding:0;border:3px solid transparent;border-radius:14px;background:none;cursor:pointer;overflow:hidden}.mkc .themes button.on{border-color:var(--green)}.mkc .themes img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:10px}
 .prompt{position:relative}.prompt textarea{width:100%;box-sizing:border-box;font:500 16px/1.45 Figtree,system-ui,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:12px;resize:vertical;-webkit-text-fill-color:var(--ink);opacity:1}.prompt textarea:focus{outline:2px solid var(--green);outline-offset:1px}.prompt small{position:absolute;right:10px;top:-9px;background:var(--red);color:#fff;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px}
+.live{margin-top:10px}.live video{display:block;width:100%;max-width:360px;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:#000;transform:scaleX(-1);margin:0}.live .lb{display:flex;gap:10px;margin-top:10px}.live[hidden]{display:none}
 </style></head><body>
 <main class="ad">
 <h1 class="lockup" aria-label="Cards That Play"><svg class="ctp-mark" viewBox="10 4 76 92" aria-hidden="true"><path class="c" d="M80 30 V28 Q80 10 62 10 H34 Q16 10 16 28 V72 Q16 90 34 90 H62 Q80 90 80 72 V70"/><path class="p" d="M44 34 L70 50 L44 66 Z"/></svg><b aria-hidden="true">ards That <em>Play</em></b></h1>
@@ -45,7 +46,8 @@
 <p>Three ways to start. Try them here. AI makes the video for you.</p>
 <div class="mk">
 <div class="mkc"><b>1. Take a selfie</b><span>Tap the button and your camera opens. You star in your own video.</span>
-<label class="btn alt selfie"><input type="file" id="hs" accept="image/*" capture="user" hidden>Open camera</label>
+<button type="button" class="btn alt" id="hso">Open camera</button><input type="file" id="hs" accept="image/*" capture="user" hidden>
+<div class="live" id="hl" hidden><video id="hv" autoplay playsinline muted></video><div class="lb"><button type="button" class="btn" id="hsn">Take photo</button><button type="button" class="btn alt" id="hsc">Cancel</button></div></div>
 <div class="pv" id="hsp" hidden><img id="hsi" alt=""><small>Looking good. Your photo stays on this device in this preview.</small></div></div>
 <div class="mkc"><b>2. Pick a theme</b><span id="htn">Tap a picture to choose the scene.</span>
 <div class="themes" id="hth">
@@ -61,7 +63,17 @@
 </div>
 <script>
 (function(){var $=function(i){return document.getElementById(i)};
-$('hs').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;$('hsi').src=URL.createObjectURL(f);$('hsp').hidden=false;});
+var stream=null;
+function stop(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null;}$('hl').hidden=true;$('hso').hidden=false;}
+function show(src){$('hsi').src=src;$('hsp').hidden=false;}
+$('hso').addEventListener('click',function(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('hs').click();return;}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false}).then(function(s){stream=s;$('hv').srcObject=s;$('hl').hidden=false;$('hso').hidden=true;})
+  .catch(function(){$('hs').click();});});
+$('hsn').addEventListener('click',function(){var v=$('hv'),w=v.videoWidth||640,h=v.videoHeight||480,c=document.createElement('canvas');c.width=w;c.height=h;
+  var x=c.getContext('2d');x.translate(w,0);x.scale(-1,1);x.drawImage(v,0,0,w,h);show(c.toDataURL('image/jpeg',0.85));stop();});
+$('hsc').addEventListener('click',stop);
+$('hs').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(f)show(URL.createObjectURL(f));});
 Array.prototype.forEach.call($('hth').children,function(b){b.addEventListener('click',function(){Array.prototype.forEach.call($('hth').children,function(c){c.classList.toggle('on',c===b)});$('htn').textContent='Chosen: '+b.dataset.n;});});})();
 </script>
 </section>
