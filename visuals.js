@@ -42,7 +42,7 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.dataset.key = s[0];
       var t = document.createElement('span'); t.textContent = s[1]; b.appendChild(t);
       b.addEventListener('click', function () { if (box.classList.contains('off')) return; userSong = s[0]; refresh(true); });
-      if (window.ctpPlay) window.ctpPlay(b, function () { return 'assets/audio/song-' + s[0] + '-' + style + '.mp3?v=el1'; }, 'Hear the song');
+      if (window.ctpPlay) window.ctpPlay(b, function () { return 'assets/audio/song-' + s[0] + '-' + style + '.mp3?v=el2'; }, 'Hear the song');
       box.appendChild(b); tiles[s[0]] = b;
     });
     function paint(song, st, off, custom, text) {
