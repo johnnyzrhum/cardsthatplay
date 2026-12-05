@@ -329,7 +329,7 @@
     var t, chosen = { theme: $('theme').value, pets: $('pets').value, email: email, style: chosenStyle(), voice: window.ctpVoice, voiceTitle: voiceName(), look: look, pictures: photos.length, picks: picks() };
     chosen.label = chosen.picks[0][1] + ', ' + (chosen.style === 'cartoon' ? 'Cartoon' : 'Photo-real');
     chosen.name = $('vname').value.trim();
-    api('/trials', { email: email, theme: theme, consent: { terms: true }, marketing: $('marketing').checked, style: chosen.style, look: look || undefined, voice: window.ctpVoice || undefined, song: window.ctpSong || undefined, song_style: window.ctpSongStyle || undefined, music_custom: window.ctpMusicCustom || undefined, website: $('website').value, session: session() ? session().s : undefined })
+    api('/trials', { email: email, theme: theme, consent: { terms: true }, marketing: $('marketing').checked, style: chosen.style, look: look || undefined, voice: window.ctpVoice || undefined, language: window.ctpLang === 'es' ? 'es' : undefined, song: window.ctpSong || undefined, song_style: window.ctpSongStyle || undefined, music_custom: window.ctpMusicCustom || undefined, website: $('website').value, session: session() ? session().s : undefined })
       .then(function (r) { t = r.token; var chain = Promise.resolve();
         photos.forEach(function (p) { chain = chain.then(function () { return api('/trials/' + t + '/upload-url', { content_type: p.type, size: p.file.size })
           .then(function (u) { return put(u.upload_url, p.file, p.type).then(function () { return api('/trials/' + t + '/uploaded', { path: u.path }); }); }); }); });
