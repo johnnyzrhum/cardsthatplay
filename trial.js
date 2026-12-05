@@ -125,14 +125,35 @@
     all.forEach(function (v) {
       var li = el('li'), pic = el('span', '', 'pic'), name = el('span', '', 'name');
       var when = v.at ? ' (' + new Date(v.at).toLocaleDateString() + ')' : '';
-      name.textContent = (v.label || 'Your video') + when;
+      name.textContent = title(v) + when;
       var watchIt = link('trial.html?t=' + encodeURIComponent(v.t), 'Watch', 'btn');
       li.appendChild(pic); li.appendChild(name); li.appendChild(watchIt);
+      li.appendChild(renamer(v, name, when));
       if (v.theme) li.appendChild(link('trial.html?change=' + encodeURIComponent(v.t), 'Change it', 'btn alt'));
       ul.appendChild(li);
       describe(v, li, pic, name, when);
     });
     box.appendChild(ul); box.appendChild(el('p', 'A finished video is never edited. "Change it" starts a new one and keeps this one.', 'small')); box.hidden = false;
+  }
+  // Every video has a title: the one you typed, else what was picked, else the start of its description.
+  function title(v) {
+    var d = v.theme_text || '';
+    return v.name || v.label || (d.length > 60 ? d.slice(0, 57) + '...' : d) || 'Holiday video';
+  }
+  function renamer(v, name, when) {
+    var b = el('button', 'Rename', 'btn alt'); b.type = 'button';
+    b.onclick = function () {
+      var i = el('input'), save = el('button', 'Save', 'btn alt'); i.type = 'text'; i.maxLength = 60; i.value = v.name || title(v); i.setAttribute('aria-label', 'Video title'); save.type = 'button';
+      var done = function () {
+        v.name = i.value.trim();                          // empty goes back to the automatic title
+        var all = mine().map(function (x) { if (x.t === v.t) x.name = v.name; return x; });   // keeps the order
+        try { localStorage.setItem('ctp_videos', JSON.stringify(all)); } catch (e) {}
+        name.textContent = title(v) + when; b.hidden = false;
+      };
+      save.onclick = done; i.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); done(); } };
+      name.textContent = ''; name.appendChild(i); name.appendChild(save); b.hidden = true; i.focus(); i.select();
+    };
+    return b;
   }
   // A picture and a few words for each saved video, from the server. One that is gone says so and can be removed.
   function describe(v, li, pic, name, when) {
@@ -143,7 +164,7 @@
       if (!s) return;
       if (s.gone) {
         li.textContent = '';
-        li.appendChild(el('span', (v.label || 'A saved video') + when + ' is no longer available.', 'name'));
+        li.appendChild(el('span', (v.name || v.label || 'A saved video') + when + ' is no longer available.', 'name'));
         var out = el('button', 'Remove', 'btn alt'); out.type = 'button';
         out.onclick = function () {
           try { localStorage.setItem('ctp_videos', JSON.stringify(mine().filter(function (x) { return x.t !== v.t; }))); } catch (e) {}
@@ -151,7 +172,7 @@
         };
         li.appendChild(out); return;
       }
-      if (!v.label && s.theme) name.textContent = (s.theme.length > 60 ? s.theme.slice(0, 57) + '...' : s.theme) + when;
+      if (s.theme) { v.theme_text = s.theme; if (!v.name && !v.label) name.textContent = title(v) + when; }
       if (s.status === 'ready' && s.video_url) {
         var f = document.createElement('video');
         f.muted = true; f.playsInline = true; f.preload = 'metadata'; f.src = s.video_url + '#t=1'; f.setAttribute('aria-hidden', 'true');
@@ -304,6 +325,7 @@
     var btn = $('go'); btn.disabled = true; btn.textContent = 'Working...';
     var t, chosen = { theme: $('theme').value, pets: $('pets').value, email: email, style: chosenStyle(), voice: window.ctpVoice, voiceTitle: voiceName(), look: look, pictures: photos.length, picks: picks() };
     chosen.label = chosen.picks[0][1] + ', ' + (chosen.style === 'cartoon' ? 'Cartoon' : 'Photo-real');
+    chosen.name = $('vname').value.trim();
     api('/trials', { email: email, theme: theme, consent: { terms: true }, marketing: $('marketing').checked, style: chosen.style, look: look || undefined, voice: window.ctpVoice || undefined, website: $('website').value, session: session() ? session().s : undefined })
       .then(function (r) { t = r.token; var chain = Promise.resolve();
         photos.forEach(function (p) { chain = chain.then(function () { return api('/trials/' + t + '/upload-url', { content_type: p.type, size: p.file.size })
