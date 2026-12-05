@@ -123,13 +123,41 @@
     box.appendChild(el('h2', 'Your videos on this device'));
     var ul = el('ul');
     all.forEach(function (v) {
-      var li = el('li');
-      li.appendChild(el('span', (v.label || 'Your video') + (v.at ? ' (' + new Date(v.at).toLocaleDateString() + ')' : '')));
-      li.appendChild(link('trial.html?t=' + encodeURIComponent(v.t), 'Watch', 'btn'));
+      var li = el('li'), pic = el('span', '', 'pic'), name = el('span', '', 'name');
+      var when = v.at ? ' (' + new Date(v.at).toLocaleDateString() + ')' : '';
+      name.textContent = (v.label || 'Your video') + when;
+      var watchIt = link('trial.html?t=' + encodeURIComponent(v.t), 'Watch', 'btn');
+      li.appendChild(pic); li.appendChild(name); li.appendChild(watchIt);
       if (v.theme) li.appendChild(link('trial.html?change=' + encodeURIComponent(v.t), 'Change it', 'btn alt'));
       ul.appendChild(li);
+      describe(v, li, pic, name, when);
     });
-    box.appendChild(ul); box.appendChild(el('p', 'A finished video is never edited. "Change it" starts a new one and keeps this one. Videos made before today have only Watch.', 'small')); box.hidden = false;
+    box.appendChild(ul); box.appendChild(el('p', 'A finished video is never edited. "Change it" starts a new one and keeps this one.', 'small')); box.hidden = false;
+  }
+  // A picture and a few words for each saved video, from the server. One that is gone says so and can be removed.
+  function describe(v, li, pic, name, when) {
+    fetch(API + '/trials/' + encodeURIComponent(v.t)).then(function (r) {
+      if (r.status === 404) return { gone: true };
+      return r.ok ? r.json() : null;                     // a busy or sleeping server changes nothing
+    }).then(function (s) {
+      if (!s) return;
+      if (s.gone) {
+        li.textContent = '';
+        li.appendChild(el('span', (v.label || 'A saved video') + when + ' is no longer available.', 'name'));
+        var out = el('button', 'Remove', 'btn alt'); out.type = 'button';
+        out.onclick = function () {
+          try { localStorage.setItem('ctp_videos', JSON.stringify(mine().filter(function (x) { return x.t !== v.t; }))); } catch (e) {}
+          li.remove();
+        };
+        li.appendChild(out); return;
+      }
+      if (!v.label && s.theme) name.textContent = (s.theme.length > 60 ? s.theme.slice(0, 57) + '...' : s.theme) + when;
+      if (s.status === 'ready' && s.video_url) {
+        var f = document.createElement('video');
+        f.muted = true; f.playsInline = true; f.preload = 'metadata'; f.src = s.video_url + '#t=1'; f.setAttribute('aria-hidden', 'true');
+        pic.appendChild(f);
+      }
+    }).catch(function () {});
   }
   function lookTile(key, title, lines) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.dataset.key = key;
