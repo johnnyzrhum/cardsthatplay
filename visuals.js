@@ -1,20 +1,46 @@
-// Play buttons on tiles: one small sample at a time. window.ctpPlay(tile, url, label).
+// Play buttons on tiles: one sample at a time. ctpPlay(tile, url, label) = audio; ctpPlayVideo(tile, url, label) = a short video inside the tile.
 (function () {
   'use strict';
-  var cur = null, curBtn = null;
-  function reset() { if (curBtn) { curBtn.classList.remove('on'); curBtn.textContent = '\u25B6'; curBtn.setAttribute('aria-label', curBtn.dataset.l); } cur = null; curBtn = null; }
-  window.ctpPlay = function (tile, url, label) {
-    var b = document.createElement('span'); b.className = 'pl'; b.setAttribute('role', 'button'); b.tabIndex = 0; b.textContent = '\u25B6'; b.dataset.l = label; b.setAttribute('aria-label', label); b.title = label;
+  var stopFn = null;
+  function stopAll() { if (stopFn) { var f = stopFn; stopFn = null; f(); } }
+  function button(tile, label) {
+    var b = document.createElement('span'); b.className = 'pl'; b.setAttribute('role', 'button'); b.tabIndex = 0; b.textContent = '\u25B6'; b.setAttribute('aria-label', label); b.title = label;
+    tile.style.position = 'relative'; tile.appendChild(b); return b;
+  }
+  function wire(b, label, start) {
+    var on = false;
+    var off = function () { on = false; b.classList.remove('on'); b.textContent = '\u25B6'; b.setAttribute('aria-label', label); b.parentNode.classList.remove('playing'); };
     var toggle = function (e) {
       e.preventDefault(); e.stopPropagation();
-      var was = curBtn === b; if (cur) cur.pause(); reset(); if (was) return;
-      cur = new Audio(url); curBtn = b; b.classList.add('on'); b.textContent = '\u275A\u275A'; b.setAttribute('aria-label', 'Stop');
-      cur.addEventListener('ended', reset); cur.play().catch(reset);
+      var was = on; stopAll(); if (was) return;
+      on = true; b.classList.add('on'); b.innerHTML = '<i></i><i></i><i></i>'; b.setAttribute('aria-label', 'Stop'); b.parentNode.classList.add('playing');
+      stopFn = start(off) || off;
     };
     b.addEventListener('click', toggle);
     b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') toggle(e); });
-    tile.style.position = 'relative'; tile.appendChild(b);
+  }
+  window.ctpPlay = function (tile, url, label) {
+    var b = button(tile, label);
+    wire(b, label, function (off) { var a = new Audio(url); a.addEventListener('ended', off); a.play().catch(off); return function () { a.pause(); off(); }; });
   };
+  window.ctpPlayVideo = function (tile, url, label) {
+    var b = button(tile, label), img = tile.querySelector('img');
+    wire(b, label, function (off) {
+      var vd = document.createElement('video'); vd.src = url; vd.autoplay = true; vd.playsInline = true; vd.loop = false; vd.className = 'pvid';
+      if (img) { vd.style.aspectRatio = (img.clientWidth || 1) + '/' + (img.clientHeight || 1); img.style.display = 'none'; img.parentNode.insertBefore(vd, img); }
+      vd.addEventListener('ended', function () { stopFn = null; cleanup(); off(); });
+      var cleanup = function () { vd.pause(); if (vd.parentNode) vd.parentNode.removeChild(vd); if (img) img.style.display = ''; };
+      vd.play().catch(function () { cleanup(); off(); });
+      return function () { cleanup(); off(); };
+    });
+  };
+  // Style tiles: a short sample of each art style.
+  document.addEventListener('DOMContentLoaded', function () {
+    var map = { cinematic: 'assets/ham.mp4?v=9', cartoon: 'assets/play.mp4?v=2' };
+    Array.prototype.forEach.call(document.querySelectorAll('label.tile input[name=style]'), function (i) {
+      var u = map[i.value]; if (u) window.ctpPlayVideo(i.parentNode, u, 'See this style');
+    });
+  });
 })();
 // Cards That Play: picture-choice helpers shared by the AI pages.
 (function () {
@@ -33,7 +59,7 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
     var box = document.createElement('div'); box.id = 'cambox'; box.hidden = true;
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Camera');
-    box.innerHTML = '<video autoplay playsinline muted></video><div><button type="button" class="btn" data-a="snap">Take photo</button><button type="button" class="btn alt" data-a="file">Choose a file</button><button type="button" class="btn alt" data-a="cancel">Cancel</button></div>';
+    box.innerHTML = '<p class="cammsg" hidden></p><video autoplay playsinline muted></video><div><button type="button" class="btn" data-a="snap">Take photo</button><button type="button" class="btn alt" data-a="file">Choose a file</button><button type="button" class="btn alt" data-a="cancel">Cancel</button></div>';
     document.body.appendChild(box);
     var v = box.querySelector('video'), stream = null, plain = false;
     var stop = function () { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; box.hidden = true; };
@@ -43,7 +69,14 @@
       // Phones and tablets open their own camera from this input (capture=user): leave that alone.
       if (window.matchMedia('(pointer: coarse)').matches) return;
       e.preventDefault();
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then(function (s) { stream = s; v.srcObject = s; box.hidden = false; }).catch(chooser);
+      var mm = box.querySelector('.cammsg'); mm.hidden = true; v.hidden = false; box.querySelector('[data-a=snap]').hidden = false;
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then(function (s) { stream = s; v.srcObject = s; box.hidden = false; }).catch(function (e) {
+        var m = box.querySelector('.cammsg'), snap = box.querySelector('[data-a=snap]');
+        var why = e && e.name === 'NotAllowedError' ? 'Your browser or computer is blocking the camera for this site. Click the camera or lock icon in the address bar and choose Allow, then try again. On a Mac, also check System Settings, Privacy and Security, Camera.'
+          : e && e.name === 'NotFoundError' ? 'No camera was found on this device.'
+          : e && e.name === 'NotReadableError' ? 'The camera is busy in another app. Close it and try again.' : 'The camera could not start.';
+        m.textContent = why + ' You can also choose a photo from your files.'; m.hidden = false; v.hidden = true; snap.hidden = true; box.hidden = false;
+      });
     });
     box.addEventListener('click', function (e) {
       var a = e.target.dataset.a;
@@ -74,7 +107,7 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tile' + (v.key ? '' : ' on'); b.setAttribute('aria-pressed', String(!v.key));
       var s = document.createElement('span'); s.textContent = v.title; b.appendChild(s);
       b.addEventListener('click', function () { window.ctpVoice = v.key; Array.prototype.forEach.call(box.children, function (c) { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', String(c === b)); }); });
-      if (v.key && window.ctpPlay) window.ctpPlay(b, 'assets/audio/voice-' + v.key + '.mp3', 'Hear this voice');
+      if (v.key && v.key !== 'music' && window.ctpPlay) window.ctpPlay(b, 'assets/audio/voice-' + v.key + '.mp3', 'Hear this voice');
       box.appendChild(b);
     });
     wrap.hidden = false;
