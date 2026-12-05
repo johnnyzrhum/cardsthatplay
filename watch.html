@@ -7,7 +7,10 @@ html,body{margin:0;height:100%;background:#000;color:#EEF3EF;font:17px/1.5 syste
 body{display:flex;align-items:center;justify-content:center}
 video{width:100%;height:100%;object-fit:contain;background:#000}
 p{padding:0 24px;text-align:center}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.78))}
+.bar a,.bar button{font:700 15px system-ui,sans-serif;border-radius:999px;padding:11px 18px;border:0;cursor:pointer;text-decoration:none;background:#fff;color:#14432F}
+.bar a{background:#14432F;color:#fff;border:1.5px solid #fff}
 </style></head><body>
 <p id="msg">Loading...</p>
-<script src="watch.js"></script>
+<script src="watch.js?v=2"></script>
 </body></html>

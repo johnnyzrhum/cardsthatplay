@@ -236,7 +236,10 @@
         if (s.status === 'ready' || s.status === 'failed') stopMeter();
         if (s.status === 'ready') {
           $('status').innerHTML = '<h2>Your video is ready</h2><video controls playsinline disablepictureinpicture src="' + s.video_url.replace(/"/g, '') + '" style="max-width:100%;border-radius:12px;background:#000"></video>' +
-            '<p>Want it on a real printed card, mailed to someone? Your video is already made.</p><p><a class="btn" href="generate.html?trial=' + encodeURIComponent(t) + '&e=' + encodeURIComponent(email) + '">Put it on a real card</a></p>';
+            '<p><button type="button" class="btn alt" id="shr">Share this video</button></p>' + '<p>Want it on a real printed card, mailed to someone? Your video is already made.</p><p><a class="btn" href="generate.html?trial=' + encodeURIComponent(t) + '&e=' + encodeURIComponent(email) + '">Put it on a real card</a></p>';
+          $('shr').onclick = function () { var u = location.origin + '/watch.html?t=' + encodeURIComponent(t), d = { title: 'A video for you', text: 'Press play: a video made with Cards That Play.', url: u };
+            if (navigator.share) return navigator.share(d).catch(function () {});
+            (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { $('shr').textContent = 'Link copied'; }).catch(function () { window.prompt('Copy this link', u); }); };
           if (s.download_url) $('status').querySelector('video').insertAdjacentElement('afterend', window.ctpDownload(s.download_url));
           afterReady(t);
         } else if (s.status === 'failed') {
