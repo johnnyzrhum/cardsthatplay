@@ -40,6 +40,8 @@
     var chooser = function () { plain = true; input.removeAttribute('capture'); input.click(); };
     input.addEventListener('click', function (e) {
       if (plain) { plain = false; return; }
+      // Phones and tablets open their own camera from this input (capture=user): leave that alone.
+      if (window.matchMedia('(pointer: coarse)').matches) return;
       e.preventDefault();
       navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then(function (s) { stream = s; v.srcObject = s; box.hidden = false; }).catch(chooser);
     });
