@@ -1,3 +1,54 @@
+// Pick a song: carols we play ourselves. The description comes first: a named carol is used, other music in the words means ours is skipped,
+// and otherwise a carol is suggested for the scene and pre-selected. Same rules as the server (ctpMusicIntent.js); keep them in step.
+(function () {
+  'use strict';
+  var SONGS = [['jingle-bells', 'Jingle Bells'], ['we-wish-you-a-merry-christmas', 'We Wish You a Merry Christmas'], ['silent-night', 'Silent Night'], ['deck-the-halls', 'Deck the Halls']];
+  var WANTS = /\b(music|songs?|sing|sings|singing|sang|soundtrack|tune|melody|carols?|choir|reggae|jazz|hip hop|lofi|lo-fi|orchestra|orchestral|jingle bells|silent night|deck the halls|joy to the world|we wish you a merry christmas|background music)\b/i;
+  function named(t) { t = t.toLowerCase(); for (var i = 0; i < SONGS.length; i++) if (t.indexOf(SONGS[i][1].toLowerCase()) >= 0) return SONGS[i][0]; return null; }
+  function suggest(t) {
+    var n = named(t); if (n) return n; if (WANTS.test(t)) return null; t = t.toLowerCase();
+    if (/beach|tropic|palm|island|ocean|florida|hawai|sun/.test(t)) return 'jingle-bells';
+    if (/snow|fire|candle|cozy|quiet|night|village|carol|peace|calm/.test(t)) return 'silent-night';
+    if (/cookie|party|dance|kids?|fun|game|wreath|decorat|tree/.test(t)) return 'deck-the-halls';
+    return 'we-wish-you-a-merry-christmas';
+  }
+  function title(k) { for (var i = 0; i < SONGS.length; i++) if (SONGS[i][0] === k) return SONGS[i][1]; return ''; }
+  window.ctpSong = '';
+  window.ctpSongs = function (themeEl, anchor) {
+    if (!themeEl || !anchor || document.getElementById('songwrap')) return;
+    var wrap = document.createElement('div'); wrap.id = 'songwrap';
+    wrap.innerHTML = '<p><strong>Pick a song</strong></p><p class="small" id="songnote"></p><div class="tiles" id="songs"></div>';
+    anchor.insertAdjacentElement('afterend', wrap);
+    var box = wrap.querySelector('#songs'), note = wrap.querySelector('#songnote'), tiles = {}, userPick = null, last = null;
+    SONGS.forEach(function (s) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.dataset.key = s[0];
+      var t = document.createElement('span'); t.textContent = s[1]; b.appendChild(t);
+      var sm = document.createElement('small'); sm.textContent = 'Played as a music box'; b.appendChild(sm);
+      b.addEventListener('click', function () { if (box.classList.contains('off')) return; userPick = s[0]; refresh(true); });
+      if (window.ctpPlay) window.ctpPlay(b, 'assets/audio/song-' + s[0] + '-musicbox.mp3', 'Hear the song');
+      box.appendChild(b); tiles[s[0]] = b;
+    });
+    function show(key, label, off) {
+      window.ctpSong = key || '';
+      box.classList.toggle('off', !!off);
+      Object.keys(tiles).forEach(function (k) { var on = k === key; tiles[k].classList.toggle('on', on); tiles[k].setAttribute('aria-pressed', String(on)); });
+      note.textContent = label;
+    }
+    function refresh(force) {
+      var text = themeEl.value || '';
+      if (!force && text === last) return; last = text;
+      var n = named(text);
+      if (n) return show(n, 'Your description names ' + title(n) + ', so we will use it as the music.', false);
+      if (WANTS.test(text)) return show('', 'Your description asks for its own music, so we will use that and skip the song and title music below.', true);
+      var pick = userPick || suggest(text);
+      show(pick, userPick ? 'Your pick: ' + title(pick) + '.' : 'Suggested for your scene: ' + title(pick) + '. Pick another if you like, or ask for music in your description.', false);
+    }
+    themeEl.addEventListener('input', function () { refresh(false); });
+    themeEl.addEventListener('change', function () { refresh(false); });
+    setInterval(function () { refresh(false); }, 1200);   // theme tiles fill the box without an input event
+    refresh(true);
+  };
+})();
 // Mood wording for each look's music (the server's text names carols; our music is original, in a style).
 window.ctpMood = function (l) {
   var m = { classic: 'Soft strings and piano', snowfall: 'Playful swing jazz trio', storybook: 'Music box and glockenspiel', acoustic: 'Warm acoustic guitar',

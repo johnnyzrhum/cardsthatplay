@@ -180,3 +180,4 @@ body.home .logo .wm b:after{display:none}
 .tile.playing small{color:var(--green)}
 .tile .pvid{display:block;width:100%;border-radius:10px;object-fit:cover;background:#000}
 @media (prefers-reduced-motion:reduce){.tile.playing,.tile .pl i{animation:none}}
+#songs.off{opacity:.45;pointer-events:none}#songwrap{margin-top:14px}
