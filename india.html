@@ -18,6 +18,32 @@
 .uses{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .uses div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
 .uses h3{margin:0 0 4px;font-size:19px}.uses p{margin:0;color:var(--mute);font-size:16px}
+.build{max-width:980px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.tabs button{font:700 14px Figtree,system-ui,sans-serif;border:1.5px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:9px 14px;cursor:pointer;min-height:40px}
+.tabs button[aria-current]{background:var(--red);border-color:var(--red);color:#fff}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
+.panel h3{margin:0 0 10px;font-size:22px}
+.panel label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
+.panel input[type=text],.panel textarea,.panel select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink)}
+.panel input[type=file]{max-width:100%;font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{margin:0;font-weight:500;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips label:has(:checked){border-color:var(--red);background:var(--red);color:#fff}
+.chips label:has(:focus-visible){outline:3px solid var(--green);outline-offset:2px}
+.small{font-size:14px;color:var(--mute);margin:8px 0}
+.scroll{overflow-x:auto}.scroll table{margin-top:10px;font-size:14px}.scroll th,.scroll td{padding:8px 10px;white-space:nowrap}
+.act{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:18px}
+button.btn{border:0;cursor:pointer;font-family:inherit;margin:0}button.btn.alt{border:2px solid var(--green)}button.btn.alt:hover{color:#fff}
+.pvs{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:14px;align-items:start}
+.pc{aspect-ratio:3/2;background:#fffdf8;color:#14432F;border:1px solid #cfdad3;border-radius:8px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0;overflow:hidden;overflow-wrap:anywhere}
+.pc img{max-height:34px;max-width:55%;align-self:flex-start}.pc b{font-size:19px;line-height:1.15}.pc small{font-size:12px;line-height:1.35}
+.pc .row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.pc .qr{flex:none;width:56px;height:56px;border:2px solid #14432F;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700}
+.ph{background:#101214;color:#fff;border-radius:22px;padding:10px;max-width:300px;width:100%;margin:0 auto;overflow-wrap:anywhere}
+.ph .vid{aspect-ratio:16/9;border-radius:14px;background:#1d3a2d;display:grid;place-items:center;text-align:center;padding:10px;font-size:14px}
+.ph p{margin:10px 6px;font-size:14px;line-height:1.4}.ph span{display:block;text-align:center;background:#fff;color:#101214;border-radius:999px;padding:9px;font-weight:700;margin:8px 0 2px}
+.sum td{white-space:normal}
 </style></head><body>
 <header class="site"><div class="wrap"><a class="logo" href="/" aria-label="Cards That Play"><span class="wm"><svg class="ctp-mark" viewBox="10 4 76 92" width="28" height="34" aria-hidden="true"><path class="c" d="M80 30 V28 Q80 10 62 10 H34 Q16 10 16 28 V72 Q16 90 34 90 H62 Q80 90 80 72 V70"/><path class="p" d="M44 34 L70 50 L44 66 Z"/></svg><b>ards That <em>Play</em></b></span></a></div></header>
 <main>
@@ -25,9 +51,17 @@
 <div><span class="preview">Preview: not open for orders yet</span><br><span class="tag">For businesses in India</span>
 <h1>A postcard your customer can press play on.</h1>
 <p class="lead">For your leads and customers: a printed card, mailed in India, with a QR code that plays a short video made for them.</p>
-<a class="btn" href="mailto:hello@cardsthatplay.com?subject=India%20campaign">Ask about a campaign</a></div>
+<a class="btn" href="#build">Try a campaign</a></div>
 <div class="mail" aria-label="Example postcard"><span class="logo-slot">Your logo</span><b>Priya, we made this for you.</b><span class="foot"><span>Scan to watch.<br>Example card.</span><span class="scan" aria-hidden="true"><i></i></span></span></div>
 </div></div>
+<section id="build"><div class="wrap build"><h2>Build a campaign</h2><p class="sub">Walk through it. Nothing you enter is saved or sent: it stays in this browser until you close the page.</p>
+<ul class="tabs"><li><button type="button" data-go="0">1. Campaign</button></li><li><button type="button" data-go="1">2. List</button></li><li><button type="button" data-go="2">3. Message</button></li><li><button type="button" data-go="3">4. Preview</button></li><li><button type="button" data-go="4">5. Review</button></li></ul>
+<div class="panel" data-step="0"><h3>What is this campaign?</h3><label for="cname">Campaign name</label><input type="text" id="cname" placeholder="New service launch"><label>Type</label><div class="chips"><label><input type="radio" name="type" value="Product launch" checked>Product launch</label><label><input type="radio" name="type" value="Lead follow-up">Lead follow-up</label><label><input type="radio" name="type" value="Event invitation">Event invitation</label><label><input type="radio" name="type" value="Renewal reminder">Renewal reminder</label><label><input type="radio" name="type" value="Welcome">Welcome</label><label><input type="radio" name="type" value="Win back">Win back</label></div><label for="co">Your company</label><input type="text" id="co" placeholder="Your company name"><label for="logo">Logo (optional)</label><input type="file" id="logo" accept="image/png,image/jpeg,image/webp"><div class="act"><span></span><button type="button" class="btn" data-go="1">Next: your list</button></div></div>
+<div class="panel" data-step="1" hidden><h3>Who gets a card?</h3><p class="small">A CSV file with the columns Name, Company, Address, City, PIN. It is read here in your browser and not uploaded.</p><label for="csv">Your list</label><input type="file" id="csv" accept=".csv,text/csv"><p><button type="button" class="btn alt" id="sample">Use a sample list</button></p><p class="small" id="listmsg" role="status">No list yet.</p><div class="scroll" id="listbox"></div><div class="act"><button type="button" class="btn alt" data-go="0">Back</button><button type="button" class="btn" data-go="2">Next: message</button></div></div>
+<div class="panel" data-step="2" hidden><h3>What should it say?</h3><p class="small">{name} and {company} are filled in for each person.</p><label for="front">Card front</label><input type="text" id="front" value="{name}, we made this for you."><label for="script">What the video says</label><textarea id="script" rows="4">Hello {name}. We have something new that could help {company}. Here is a quick look.</textarea><label for="lang">Language</label><select id="lang"><option>English</option><option>Hindi</option><option>Tamil</option><option>Telugu</option><option>Marathi</option><option>Bengali</option></select><p class="small">Languages other than English still need testing.</p><label>Button under the video</label><div class="chips"><label><input type="radio" name="cta" value="Message us on WhatsApp" checked>WhatsApp</label><label><input type="radio" name="cta" value="Call us">Call</label><label><input type="radio" name="cta" value="Visit our website">Website</label></div><div class="act"><button type="button" class="btn alt" data-go="1">Back</button><button type="button" class="btn" data-go="3">Next: preview</button></div></div>
+<div class="panel" data-step="3" hidden><h3>Preview each person</h3><label for="who">Show it for</label><select id="who"></select><div class="pvs"><div><p class="small">Postcard</p><div class="pc"><img id="pvlogo" alt="Your logo" hidden><small id="pvco"></small><b id="pvfront"></b><div class="row"><small id="pvto"></small><span class="qr">QR</span></div></div></div><div><p class="small">What they see after scanning</p><div class="ph"><div class="vid">Video preview<br>comes in a later version</div><p id="pvscript"></p><span id="pvcta"></span></div></div></div><div class="act"><button type="button" class="btn alt" data-go="2">Back</button><button type="button" class="btn" data-go="4">Next: review</button></div></div>
+<div class="panel" data-step="4" hidden><h3>Review</h3><div class="scroll"><table class="sum" id="sum"></table></div><p class="small">Ordering is not open yet. Send us the outline and we will talk it through. Your list and logo are not included.</p><div class="act"><button type="button" class="btn alt" data-go="3">Back</button><a class="btn" id="send" href="mailto:hello@cardsthatplay.com">Email us this outline</a></div></div>
+</div></section>
 <section class="alt"><div class="wrap"><h2>What a campaign can do</h2><p class="sub">Business messages, any time of year.</p>
 <div class="uses">
 <div><h3>Launch a product</h3><p>Show it working, to the people most likely to buy.</p></div>
@@ -49,4 +83,5 @@
 </main>
 <footer><div class="wrap"><strong>Cards That Play</strong> &mdash; Press play on paper. A service of <a href="https://www.jdzsolutions.co/">JDZ Solutions, LLC</a> &middot; Powered by <a href="https://www.flipick.com">Flipick Video Studio</a>.<br>
 This page is a preview. Features and availability may change. Questions? hello@cardsthatplay.com</div></footer>
+<script src="/india.js?v=1"></script>
 </body></html>
