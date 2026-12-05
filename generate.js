@@ -67,6 +67,7 @@
       var h = document.createElement('span'); h.textContent = title; b.appendChild(h);
       lines.forEach(function (t) { var sp = document.createElement('small'); sp.textContent = t; b.appendChild(sp); });
       b.addEventListener('click', function () { state.look = key; Array.prototype.forEach.call(box.children, function (c) { c.classList.toggle('on', c === b); }); });
+      if (key && window.ctpPlay) window.ctpPlay(b, 'assets/audio/music-' + key + '.mp3', 'Hear the music');
       box.appendChild(b); return b;
     };
     mk('', 'Surprise me', ['The AI chooses.']).classList.add('on');

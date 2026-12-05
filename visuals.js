@@ -1,3 +1,21 @@
+// Play buttons on tiles: one small sample at a time. window.ctpPlay(tile, url, label).
+(function () {
+  'use strict';
+  var cur = null, curBtn = null;
+  function reset() { if (curBtn) { curBtn.classList.remove('on'); curBtn.textContent = '\u25B6'; curBtn.setAttribute('aria-label', curBtn.dataset.l); } cur = null; curBtn = null; }
+  window.ctpPlay = function (tile, url, label) {
+    var b = document.createElement('span'); b.className = 'pl'; b.setAttribute('role', 'button'); b.tabIndex = 0; b.textContent = '\u25B6'; b.dataset.l = label; b.setAttribute('aria-label', label); b.title = label;
+    var toggle = function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var was = curBtn === b; if (cur) cur.pause(); reset(); if (was) return;
+      cur = new Audio(url); curBtn = b; b.classList.add('on'); b.textContent = '\u275A\u275A'; b.setAttribute('aria-label', 'Stop');
+      cur.addEventListener('ended', reset); cur.play().catch(reset);
+    };
+    b.addEventListener('click', toggle);
+    b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') toggle(e); });
+    tile.style.position = 'relative'; tile.appendChild(b);
+  };
+})();
 // Cards That Play: picture-choice helpers shared by the AI pages.
 (function () {
   'use strict';
@@ -54,6 +72,7 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tile' + (v.key ? '' : ' on'); b.setAttribute('aria-pressed', String(!v.key));
       var s = document.createElement('span'); s.textContent = v.title; b.appendChild(s);
       b.addEventListener('click', function () { window.ctpVoice = v.key; Array.prototype.forEach.call(box.children, function (c) { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', String(c === b)); }); });
+      if (v.key && window.ctpPlay) window.ctpPlay(b, 'assets/audio/voice-' + v.key + '.mp3', 'Hear this voice');
       box.appendChild(b);
     });
     wrap.hidden = false;

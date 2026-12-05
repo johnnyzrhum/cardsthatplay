@@ -188,7 +188,7 @@
     var h = document.createElement('span'); h.textContent = title; b.appendChild(h);
     lines.forEach(function (x) { var sm = document.createElement('small'); sm.textContent = x; b.appendChild(sm); });
     var pick = function () { look = key; lookTitle = title; Array.prototype.forEach.call($('looks').children, function (c) { var on = c === b; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); }); summary(); };
-    b.addEventListener('click', pick); $('looks').appendChild(b); return pick;
+    b.addEventListener('click', pick); if (key && window.ctpPlay) window.ctpPlay(b, 'assets/audio/music-' + key + '.mp3', 'Hear the music'); $('looks').appendChild(b); return pick;
   }
   var saved = null;                                     // choices of an earlier video, when changing it
   var change = new URLSearchParams(location.search).get('change');
