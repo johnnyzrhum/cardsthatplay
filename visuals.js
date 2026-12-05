@@ -34,7 +34,6 @@
       return function () { cleanup(); off(); };
     });
   };
-  });
 })();
 // Cards That Play: picture-choice helpers shared by the AI pages.
 (function () {
