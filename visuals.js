@@ -1,8 +1,10 @@
-// Pick a song: carols we play ourselves. The description comes first: a named carol is used, other music in the words means ours is skipped,
-// and otherwise a carol is suggested for the scene and pre-selected. Same rules as the server (ctpMusicIntent.js); keep them in step.
+// Pick the music: a carol in one of five styles, or Custom (the buyer's own words). The description comes first: a named carol is used, other music
+// in the words means ours is skipped, and otherwise a carol and style are suggested for the scene and pre-selected. Same rules as the server
+// (ctpMusicIntent.js); keep them in step.
 (function () {
   'use strict';
   var SONGS = [['jingle-bells', 'Jingle Bells'], ['we-wish-you-a-merry-christmas', 'We Wish You a Merry Christmas'], ['silent-night', 'Silent Night'], ['deck-the-halls', 'Deck the Halls']];
+  var STYLES = [['musicbox', 'Music box'], ['classical', 'Classical'], ['jazz', 'Jazz'], ['reggae', 'Reggae'], ['rock', 'Rock'], ['custom', 'Custom']];
   var WANTS = /\b(music|songs?|sing|sings|singing|sang|soundtrack|tune|melody|carols?|choir|reggae|jazz|hip hop|lofi|lo-fi|orchestra|orchestral|jingle bells|silent night|deck the halls|joy to the world|we wish you a merry christmas|background music)\b/i;
   function named(t) { t = t.toLowerCase(); for (var i = 0; i < SONGS.length; i++) if (t.indexOf(SONGS[i][1].toLowerCase()) >= 0) return SONGS[i][0]; return null; }
   function suggest(t) {
@@ -12,37 +14,54 @@
     if (/cookie|party|dance|kids?|fun|game|wreath|decorat|tree/.test(t)) return 'deck-the-halls';
     return 'we-wish-you-a-merry-christmas';
   }
-  function title(k) { for (var i = 0; i < SONGS.length; i++) if (SONGS[i][0] === k) return SONGS[i][1]; return ''; }
-  window.ctpSong = '';
+  function suggestStyle(t) {
+    t = t.toLowerCase();
+    if (/beach|tropic|palm|island|ocean|florida|hawai/.test(t)) return 'reggae';
+    if (/party|dance|band|concert|rock|guitar/.test(t)) return 'rock';
+    if (/snow|fire|candle|cozy|quiet|night|village|peace|calm|church/.test(t)) return 'classical';
+    return 'musicbox';
+  }
+  function label(list, k) { for (var i = 0; i < list.length; i++) if (list[i][0] === k) return list[i][1]; return ''; }
+  window.ctpSong = ''; window.ctpSongStyle = ''; window.ctpMusicCustom = '';
   window.ctpSongs = function (themeEl, anchor) {
     if (!themeEl || !anchor || document.getElementById('songwrap')) return;
     var wrap = document.createElement('div'); wrap.id = 'songwrap';
-    wrap.innerHTML = '<p><strong>Pick a song</strong></p><p class="small" id="songnote"></p><div class="tiles" id="songs"></div>';
+    wrap.innerHTML = '<p><strong>Pick the music</strong></p><p class="small" id="songnote"></p><div class="chips" id="sstyles"></div>' +
+      '<div class="tiles" id="songs"></div><div id="customwrap" hidden><label class="small" for="mcustom">Describe the music in a few words</label>' +
+      '<input type="text" id="mcustom" maxlength="120" placeholder="For example: upbeat bluegrass banjo, or a gentle lullaby"></div>';
     anchor.insertAdjacentElement('afterend', wrap);
-    var box = wrap.querySelector('#songs'), note = wrap.querySelector('#songnote'), tiles = {}, userPick = null, last = null;
+    var box = wrap.querySelector('#songs'), chips = wrap.querySelector('#sstyles'), note = wrap.querySelector('#songnote'), cw = wrap.querySelector('#customwrap'), ci = wrap.querySelector('#mcustom');
+    var tiles = {}, chipEls = {}, userSong = null, userStyle = null, last = null, style = 'musicbox';
+    STYLES.forEach(function (s) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = s[1]; b.dataset.key = s[0];
+      b.addEventListener('click', function () { userStyle = s[0]; refresh(true); });
+      chips.appendChild(b); chipEls[s[0]] = b;
+    });
     SONGS.forEach(function (s) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.dataset.key = s[0];
       var t = document.createElement('span'); t.textContent = s[1]; b.appendChild(t);
-      var sm = document.createElement('small'); sm.textContent = 'Played as a music box'; b.appendChild(sm);
-      b.addEventListener('click', function () { if (box.classList.contains('off')) return; userPick = s[0]; refresh(true); });
-      if (window.ctpPlay) window.ctpPlay(b, 'assets/audio/song-' + s[0] + '-musicbox.mp3', 'Hear the song');
+      b.addEventListener('click', function () { if (box.classList.contains('off')) return; userSong = s[0]; refresh(true); });
+      if (window.ctpPlay) window.ctpPlay(b, function () { return 'assets/audio/song-' + s[0] + '-' + style + '.mp3'; }, 'Hear the song');
       box.appendChild(b); tiles[s[0]] = b;
     });
-    function show(key, label, off) {
-      window.ctpSong = key || '';
-      box.classList.toggle('off', !!off);
-      Object.keys(tiles).forEach(function (k) { var on = k === key; tiles[k].classList.toggle('on', on); tiles[k].setAttribute('aria-pressed', String(on)); });
-      note.textContent = label;
+    function paint(song, st, off, custom, text) {
+      window.ctpSong = custom ? '' : (song || ''); window.ctpSongStyle = custom ? '' : (song ? st : ''); window.ctpMusicCustom = custom ? ci.value.trim() : '';
+      style = st; box.classList.toggle('off', !!off); chips.classList.toggle('off', !!off && !custom); cw.hidden = !custom;
+      Object.keys(tiles).forEach(function (k) { var on = !custom && k === song; tiles[k].classList.toggle('on', on); tiles[k].setAttribute('aria-pressed', String(on)); });
+      Object.keys(chipEls).forEach(function (k) { var on = custom ? k === 'custom' : (!off && k === st); chipEls[k].classList.toggle('on', on); chipEls[k].setAttribute('aria-pressed', String(on)); });
+      note.textContent = text;
     }
     function refresh(force) {
       var text = themeEl.value || '';
       if (!force && text === last) return; last = text;
       var n = named(text);
-      if (n) return show(n, 'Your description names ' + title(n) + ', so we will use it as the music.', false);
-      if (WANTS.test(text)) return show('', 'Your description asks for its own music, so we will use that and skip the song and title music below.', true);
-      var pick = userPick || suggest(text);
-      show(pick, userPick ? 'Your pick: ' + title(pick) + '.' : 'Suggested for your scene: ' + title(pick) + '. Pick another if you like, or ask for music in your description.', false);
+      if (n) { var st0 = userStyle && userStyle !== 'custom' ? userStyle : suggestStyle(text); return paint(n, st0, false, false, 'Your description names ' + label(SONGS, n) + ', so we will use it as the music (' + label(STYLES, st0) + ' style).'); }
+      if (WANTS.test(text)) return paint('', style, true, false, 'Your description asks for its own music, so we will use that and skip the choices below.');
+      if (userStyle === 'custom') return paint('', style, false, true, 'We will make music from your words below.');
+      var st = userStyle || suggestStyle(text), song = userSong || suggest(text);
+      paint(song, st, false, false, (userSong || userStyle ? 'Your pick: ' + label(SONGS, song) + ', ' + label(STYLES, st) + ' style.' : 'Suggested for your scene: ' + label(SONGS, song) + ', ' + label(STYLES, st) + ' style. Change it if you like, or ask for music in your description.'));
     }
+    ci.addEventListener('input', function () { window.ctpMusicCustom = ci.value.trim(); });
     themeEl.addEventListener('input', function () { refresh(false); });
     themeEl.addEventListener('change', function () { refresh(false); });
     setInterval(function () { refresh(false); }, 1200);   // theme tiles fill the box without an input event
@@ -78,7 +97,7 @@ window.ctpMood = function (l) {
   }
   window.ctpPlay = function (tile, url, label) {
     var b = button(tile, label);
-    wire(b, label, function (off) { var a = new Audio(url); a.addEventListener('ended', off); a.play().catch(off); return function () { a.pause(); off(); }; });
+    wire(b, label, function (off) { var a = new Audio(typeof url === 'function' ? url() : url); a.addEventListener('ended', off); a.play().catch(off); return function () { a.pause(); off(); }; });
   };
   window.ctpPlayVideo = function (tile, url, label) {
     var b = button(tile, label), img = tile.querySelector('img');

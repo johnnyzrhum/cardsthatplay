@@ -181,3 +181,7 @@ body.home .logo .wm b:after{display:none}
 .tile .pvid{display:block;width:100%;border-radius:10px;object-fit:cover;background:#000}
 @media (prefers-reduced-motion:reduce){.tile.playing,.tile .pl i{animation:none}}
 #songs.off{opacity:.45;pointer-events:none}#songwrap{margin-top:14px}
+#sstyles{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}#sstyles.off,#songs.off{opacity:.45;pointer-events:none}
+.chip{font:700 14px Figtree,system-ui,sans-serif;padding:8px 16px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--green);border-color:var(--green);color:var(--bg)}
+#customwrap{margin-top:12px}#customwrap input{width:100%;box-sizing:border-box;font:500 16px Figtree,system-ui,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-top:4px;-webkit-text-fill-color:var(--ink)}
