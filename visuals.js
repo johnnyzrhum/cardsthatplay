@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var SONGS = [['jingle-bells', 'Jingle Bells'], ['we-wish-you-a-merry-christmas', 'We Wish You a Merry Christmas'], ['silent-night', 'Silent Night'], ['deck-the-halls', 'Deck the Halls']];
-  var STYLES = [['musicbox', 'Music box'], ['classical', 'Classical'], ['jazz', 'Jazz'], ['reggae', 'Reggae'], ['rock', 'Rock'], ['custom', 'Custom']];
+  var STYLES = [['musicbox', 'Music box'], ['classical', 'Classical'], ['jazz', 'Jazz'], ['reggae', 'Reggae'], ['rock', 'Rock'], ['synth80s', '80s synth'], ['custom', 'Custom']];
   var WANTS = /\b(music|songs?|sing|sings|singing|sang|soundtrack|tune|melody|carols?|choir|reggae|jazz|hip hop|lofi|lo-fi|orchestra|orchestral|jingle bells|silent night|deck the halls|joy to the world|we wish you a merry christmas|background music)\b/i;
   function named(t) { t = t.toLowerCase(); for (var i = 0; i < SONGS.length; i++) if (t.indexOf(SONGS[i][1].toLowerCase()) >= 0) return SONGS[i][0]; return null; }
   function suggest(t) {
@@ -17,6 +17,7 @@
   function suggestStyle(t) {
     t = t.toLowerCase();
     if (/beach|tropic|palm|island|ocean|florida|hawai/.test(t)) return 'reggae';
+    if (/80s|eighties|retro|neon|arcade/.test(t)) return 'synth80s';
     if (/party|dance|band|concert|rock|guitar/.test(t)) return 'rock';
     if (/snow|fire|candle|cozy|quiet|night|village|peace|calm|church/.test(t)) return 'classical';
     return 'musicbox';
