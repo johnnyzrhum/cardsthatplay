@@ -1,3 +1,9 @@
+// Mood wording for each look's music (the server's text names carols; our music is original, in a style).
+window.ctpMood = function (l) {
+  var m = { classic: 'Soft strings and piano', snowfall: 'Playful swing jazz trio', storybook: 'Music box and glockenspiel', acoustic: 'Warm acoustic guitar',
+    vintage: 'Old-time brass band and sleigh bells', pop: 'Upbeat pop with bells', lofi: 'Lo-fi chill beats', gold: 'Cinematic orchestral swell', swing: 'Holiday big band swing', musiconly: 'Gentle Celtic folk' };
+  return m[l.key] || String(l.music || '').replace(/\s+style:.*$/i, '').replace(/^.*style:\s*/i, '');
+};
 // Play buttons on tiles: one sample at a time. ctpPlay(tile, url, label) = audio; ctpPlayVideo(tile, url, label) = a short video inside the tile.
 (function () {
   'use strict';

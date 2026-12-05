@@ -195,7 +195,7 @@
   if (change) saved = mine().filter(function (v) { return v.t === change; })[0] || null;
   lookTile('', 'None', ['No title or added music.', 'A voice reads a greeting.'])();
   api('/looks', null, 'GET').then(function (list) { list.filter(function (l) { return !/^toon-/.test(l.key); }).forEach(function (l) {
-    var pick = lookTile(l.key, l.title, l.key === 'musiconly' ? ['Black and white picture.', 'Music: ' + l.music, 'No voice.'] : [l.style + ' colours', l.overlay, 'Music: ' + l.music, 'Voice: ' + l.voice]);
+    var pick = lookTile(l.key, l.title, l.key === 'musiconly' ? ['Black and white picture.', 'Music: ' + window.ctpMood(l), 'No voice.'] : [l.style + ' colours', l.overlay, 'Music: ' + window.ctpMood(l), 'Voice: ' + l.voice]);
     if (saved && saved.look === l.key) pick();
   }); }).catch(function () {});
   $('cam').addEventListener('change', function (e) { add(e.target.files); e.target.value = ''; });

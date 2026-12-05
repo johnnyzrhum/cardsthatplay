@@ -71,7 +71,7 @@
       box.appendChild(b); return b;
     };
     mk('', 'Surprise me', ['The AI chooses.']).classList.add('on');
-    list.filter(function (l) { return !/^toon-/.test(l.key); }).forEach(function (l) { mk(l.key, l.title, ['Music: ' + l.music, 'Voice: ' + l.voice]); });
+    list.filter(function (l) { return !/^toon-/.test(l.key); }).forEach(function (l) { mk(l.key, l.title, ['Music: ' + window.ctpMood(l), 'Voice: ' + l.voice]); });
   }).catch(function () { $('looks').textContent = 'The title and music choices could not be loaded. You can continue without choosing one.'; });
   $('look-back').addEventListener('click', function () { go('s-photos'); });
   $('look-next').addEventListener('click', function () { go('s-message'); });
