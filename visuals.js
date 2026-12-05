@@ -34,12 +34,6 @@
       return function () { cleanup(); off(); };
     });
   };
-  // Style tiles: a short sample of each art style.
-  document.addEventListener('DOMContentLoaded', function () {
-    var map = { cinematic: 'assets/ham.mp4?v=9', cartoon: 'assets/play.mp4?v=2' };
-    Array.prototype.forEach.call(document.querySelectorAll('label.tile input[name=style]'), function (i) {
-      var u = map[i.value]; if (u) window.ctpPlayVideo(i.parentNode, u, 'See this style');
-    });
   });
 })();
 // Cards That Play: picture-choice helpers shared by the AI pages.
